@@ -3,11 +3,14 @@ node_modules/
 frontend/dist/
 .env
 .env.local
+**/.env
 
 # Backend
 backend/bin/
 *.exe
 *.db
+go.work
+go.work.sum
 
 # OS / Editor
 .DS_Store
