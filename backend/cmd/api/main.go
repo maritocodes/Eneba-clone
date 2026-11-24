@@ -46,6 +46,8 @@ func main() {
 	authHandler := handlers.NewAuthHandler(pool, authSvc)
 	productHandler := handlers.NewProductHandler(pool)
 	homepageHandler := handlers.NewHomepageHandler(pool)
+	cartHandler := handlers.NewCartHandler(pool)
+	checkoutHandler := handlers.NewCheckoutHandler(pool)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -79,7 +81,18 @@ func main() {
 		// Protected routes
 		r.Group(func(r chi.Router) {
 			r.Use(authSvc.RequireAuth)
+
 			r.Get("/auth/me", authHandler.Me)
+
+			r.Get("/cart", cartHandler.Get)
+			r.Post("/cart/items", cartHandler.AddItem)
+			r.Patch("/cart/items/{offerId}", cartHandler.UpdateItem)
+			r.Delete("/cart/items/{offerId}", cartHandler.RemoveItem)
+			r.Post("/cart/merge", cartHandler.Merge)
+
+			r.Post("/checkout", checkoutHandler.Checkout)
+			r.Get("/orders", checkoutHandler.ListOrders)
+			r.Get("/orders/{id}", checkoutHandler.GetOrder)
 		})
 	})
 
