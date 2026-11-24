@@ -1,0 +1,14 @@
+# Frontend
+node_modules/
+frontend/dist/
+.env
+.env.local
+
+# Backend
+backend/bin/
+*.exe
+*.db
+
+# OS / Editor
+.DS_Store
+.vscode/
