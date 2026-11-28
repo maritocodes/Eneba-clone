@@ -26,13 +26,12 @@ const HomePageBlock = ({
   return (
     <section
       className={`flex flex-col items-center relative pt-10 ${
-        variant === "secondary" ? "bg-[rgba(0,0,0,0.25)]" : ""
+        variant === "secondary"
+          ? "after:absolute after:-z-1 after:inset-y-0 after:left-1/2 after:w-screen after:-translate-x-1/2 after:content-[''] after:bg-[rgba(0,0,0,0.25)]"
+          : ""
       } ${className}`}
     >
       <h2 className="mt-2.5">{title}</h2>
-      {subtitle && (
-        <p className="mt-1 mb-6 text-sm opacity-75">{subtitle}</p>
-      )}
 
       <section className="self-stretch">
         <ProductsCarrousel

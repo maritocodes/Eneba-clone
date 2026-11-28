@@ -298,7 +298,7 @@ INSERT INTO homepage_blocks (type, title, subtitle, sort_order, config, is_activ
         'Best Sellers',
         'Most popular digital keys bought by gamers right now',
         2,
-        '{"source": "best_sellers", "limit": 5, "viewAllHref": "/store?sort=popular"}'::jsonb,
+        '{"source": "best_sellers", "limit": 15, "viewAllHref": "/store?sort=popular"}'::jsonb,
         true
     ),
     (
@@ -306,7 +306,7 @@ INSERT INTO homepage_blocks (type, title, subtitle, sort_order, config, is_activ
         'Top Deals',
         'Biggest percentage discounts off retail price',
         3,
-        '{"source": "top_deals", "limit": 5, "viewAllHref": "/store?sort=price_asc"}'::jsonb,
+        '{"source": "top_deals", "limit": 15, "viewAllHref": "/store?sort=price_asc"}'::jsonb,
         true
     ),
     (
@@ -314,7 +314,7 @@ INSERT INTO homepage_blocks (type, title, subtitle, sort_order, config, is_activ
         'New Releases',
         'Freshly launched titles ready for instant delivery',
         4,
-        '{"source": "new_releases", "limit": 5, "viewAllHref": "/store?sort=release_date_desc"}'::jsonb,
+        '{"source": "new_releases", "limit": 15, "viewAllHref": "/store?sort=release_date_desc"}'::jsonb,
         true
     ),
     (
@@ -322,7 +322,7 @@ INSERT INTO homepage_blocks (type, title, subtitle, sort_order, config, is_activ
         'Top Steam Keys',
         'Fan-favorite PC games activated directly on Steam',
         5,
-        '{"source": "platform", "platform": "Steam", "limit": 5, "viewAllHref": "/store?platform=Steam"}'::jsonb,
+        '{"source": "platform", "platform": "Steam", "limit": 15, "viewAllHref": "/store?platform=Steam"}'::jsonb,
         true
     );
 

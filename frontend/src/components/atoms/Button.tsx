@@ -23,16 +23,16 @@ type ButtonInterface = ButtonAsButton | ButtonAsAnchor;
 
 const Button = ({
   variant = "primary",
-  className = "flex justify-center items-center",
+  className = "",
   children,
   ...props
 }: ButtonInterface) => {
   const styles =
     variant === "secondary"
-      ? "text-white border border-white"
-      : "text-black bg-action hover:bg-action-hover px-2.5 min-h-[35px]";
+      ? "text-white border hover:bg-[rgba(0,0,0,0.25)] hover:border-action border-white"
+      : "text-black bg-action hover:bg-action-hover px-2.5";
 
-  const combinedClassName = `${styles} ${className}`.trim();
+  const combinedClassName = `${styles} ${className} hover:cursor-pointer flex justify-center items-center text-sm font-extrabold  min-h-[35px]`.trim();
 
   if (typeof props.href === "string") {
     const { href, ...anchorProps } =

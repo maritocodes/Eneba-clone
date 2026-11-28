@@ -72,27 +72,11 @@ const HomePage = () => {
   let carouselIndex = 0;
 
   return (
-    <div>
+    <div className="max-w-310 mx-auto px-5">
       {blocks.map((block) => {
         if (block.type === "banner") {
           return (
-            <section
-              key={block.id}
-              className="relative overflow-hidden py-12 px-6 text-center bg-cover bg-center"
-              style={{ backgroundImage: `url(${block.data.imageUrl})` }}
-            >
-              <div className="max-w-3xl mx-auto">
-                <h1 className="text-3xl font-extrabold">{block.title}</h1>
-                {block.subtitle && (
-                  <p className="mt-2 opacity-90">{block.subtitle}</p>
-                )}
-                <div className="mt-6 flex justify-center">
-                  <Button variant="primary" href={block.data.ctaHref}>
-                    {block.data.ctaText}
-                  </Button>
-                </div>
-              </div>
-            </section>
+            <></>
           );
         }
 

@@ -19,7 +19,7 @@ const ProductCardPlatform = ({ platform }: ProductCardPlatformProps) => {
           className="h-3.5 w-3.5 object-contain"
         />
       )}
-      <span className="text-[1.1rem] font-bold">{meta.label}</span>
+      <span className="text-xs font-bold">{meta.label}</span>
     </div>
   );
 };
