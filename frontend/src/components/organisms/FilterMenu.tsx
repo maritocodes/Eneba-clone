@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import FilterCollapsable from "../molecules/FilterCollapsable";
 import type { FilterFacet, ProductFiltersResponse } from "../../types/api";
 
@@ -6,44 +7,54 @@ const API_BASE_URL =
   import.meta.env.VITE_API_URL?.replace(/\/+$/, "") ||
   "http://localhost:8080/api/v1";
 
-interface FilterMenuProps {
-  searchQuery?: string;
-  selectedPlatforms?: string[];
-  selectedGenres?: string[];
-  selectedRegions?: string[];
-  onChangeFilters?: (filters: {
-    platforms: string[];
-    genres: string[];
-    regions: string[];
-  }) => void;
-}
+const parseCsvParam = (raw: string | null): string[] =>
+  raw
+    ? raw
+        .split(",")
+        .map((v) => v.trim())
+        .filter(Boolean)
+    : [];
 
 const toggleValue = (list: string[], value: string): string[] =>
   list.includes(value)
     ? list.filter((item) => item !== value)
     : [...list, value];
 
-const FilterMenu = ({
-  searchQuery = "",
-  selectedPlatforms,
-  selectedGenres,
-  selectedRegions,
-  onChangeFilters,
-}: FilterMenuProps) => {
+const centsToEurInput = (rawCents: string | null): string => {
+  if (!rawCents) return "";
+  const num = Number(rawCents);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  return String(Math.floor(num / 100));
+};
+
+const FilterMenu = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const searchQuery = searchParams.get("q") ?? "";
+  const activePlatforms = parseCsvParam(searchParams.get("platform"));
+  const activeGenres = parseCsvParam(searchParams.get("genre"));
+  const activeRegions = parseCsvParam(searchParams.get("region"));
+
+  const [minEur, setMinEur] = useState(() =>
+    centsToEurInput(searchParams.get("min_price_cents")),
+  );
+  const [maxEur, setMaxEur] = useState(() =>
+    centsToEurInput(searchParams.get("max_price_cents")),
+  );
+
   const [platforms, setPlatforms] = useState<FilterFacet[]>([]);
   const [genres, setGenres] = useState<FilterFacet[]>([]);
   const [regions, setRegions] = useState<FilterFacet[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [internalPlatforms, setInternalPlatforms] = useState<string[]>([]);
-  const [internalGenres, setInternalGenres] = useState<string[]>([]);
-  const [internalRegions, setInternalRegions] = useState<string[]>([]);
+  // Keep local EUR inputs synced if URL changes externally (e.g., back/forward navigation)
+  useEffect(() => {
+    setMinEur(centsToEurInput(searchParams.get("min_price_cents")));
+    setMaxEur(centsToEurInput(searchParams.get("max_price_cents")));
+  }, [searchParams]);
 
-  const activePlatforms = selectedPlatforms ?? internalPlatforms;
-  const activeGenres = selectedGenres ?? internalGenres;
-  const activeRegions = selectedRegions ?? internalRegions;
-
+  // Fetch facet counts scoped to the current search query `q`
   useEffect(() => {
     const controller = new AbortController();
 
@@ -81,29 +92,69 @@ const FilterMenu = ({
     return () => controller.abort();
   }, [searchQuery]);
 
+  const updateArrayParam = (
+    key: "platform" | "genre" | "region",
+    nextValues: string[],
+  ) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (nextValues.length > 0) {
+        next.set(key, nextValues.join(","));
+      } else {
+        next.delete(key);
+      }
+      next.delete("page");
+      return next;
+    });
+  };
+
   const handleToggle = (
     group: "platforms" | "genres" | "regions",
     value: string,
   ) => {
-    const nextPlatforms =
-      group === "platforms"
-        ? toggleValue(activePlatforms, value)
-        : activePlatforms;
-    const nextGenres =
-      group === "genres" ? toggleValue(activeGenres, value) : activeGenres;
-    const nextRegions =
-      group === "regions" ? toggleValue(activeRegions, value) : activeRegions;
-
-    if (!selectedPlatforms) setInternalPlatforms(nextPlatforms);
-    if (!selectedGenres) setInternalGenres(nextGenres);
-    if (!selectedRegions) setInternalRegions(nextRegions);
-
-    onChangeFilters?.({
-      platforms: nextPlatforms,
-      genres: nextGenres,
-      regions: nextRegions,
-    });
+    if (group === "platforms") {
+      updateArrayParam("platform", toggleValue(activePlatforms, value));
+    } else if (group === "genres") {
+      updateArrayParam("genre", toggleValue(activeGenres, value));
+    } else {
+      updateArrayParam("region", toggleValue(activeRegions, value));
+    }
   };
+
+  // Debounce EUR price range inputs into min_price_cents / max_price_cents
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+
+          const minVal = minEur.trim();
+          const maxVal = maxEur.trim();
+
+          if (minVal !== "" && Number(minVal) > 0) {
+            next.set("min_price_cents", String(Number(minVal) * 100));
+          } else {
+            next.delete("min_price_cents");
+          }
+
+          if (maxVal !== "" && Number(maxVal) > 0) {
+            next.set("max_price_cents", String(Number(maxVal) * 100));
+          } else {
+            next.delete("max_price_cents");
+          }
+
+          if (next.toString() !== prev.toString()) {
+            next.delete("page");
+            return next;
+          }
+          return prev;
+        },
+        { replace: true },
+      );
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [minEur, maxEur, setSearchParams]);
 
   const renderCheckboxList = (
     items: FilterFacet[],
@@ -164,30 +215,31 @@ const FilterMenu = ({
 
   return (
     <aside>
-      <form className="relative" action="">
+      <form
+        className="relative"
+        onSubmit={(e) => e.preventDefault()}
+      >
         <FilterCollapsable title="Price range (EUR)">
           <div className="inline-flex items-center w-full gap-2">
             <input
               type="text"
               inputMode="numeric"
-              onInput={(event) => {
-                event.currentTarget.value = event.currentTarget.value.replace(
-                  /[^0-9]/g,
-                  "",
-                );
-              }}
+              placeholder="Min"
+              value={minEur}
+              onChange={(event) =>
+                setMinEur(event.target.value.replace(/[^0-9]/g, ""))
+              }
               className="font-semibold px-5 min-h-10 shadow-input bg-black/20 w-full text-white/80"
             />
             <span className="font-extrabold">-</span>
             <input
               type="text"
               inputMode="numeric"
-              onInput={(event) => {
-                event.currentTarget.value = event.currentTarget.value.replace(
-                  /[^0-9]/g,
-                  "",
-                );
-              }}
+              placeholder="Max"
+              value={maxEur}
+              onChange={(event) =>
+                setMaxEur(event.target.value.replace(/[^0-9]/g, ""))
+              }
               className="font-semibold px-5 min-h-10 shadow-input bg-black/20 w-full text-white/80"
             />
           </div>
