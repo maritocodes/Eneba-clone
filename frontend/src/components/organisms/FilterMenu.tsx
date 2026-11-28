@@ -245,24 +245,18 @@ const FilterMenu = () => {
           </div>
         </FilterCollapsable>
 
-        <FilterCollapsable title="Country">
-          <input
-            type="text"
-            className="font-semibold px-5 min-h-10 shadow-input bg-black/20 w-full text-white/80"
-          />
+        <FilterCollapsable title="Regions" selected={activeRegions.length}>
+          {renderCheckboxList(regions, activeRegions, "regions")}
         </FilterCollapsable>
 
-        <FilterCollapsable title="Platforms">
+        <FilterCollapsable title="Platforms" selected={activePlatforms.length}>
           {renderCheckboxList(platforms, activePlatforms, "platforms")}
         </FilterCollapsable>
 
-        <FilterCollapsable title="Genres">
+        <FilterCollapsable title="Genres" selected={activeGenres.length}>
           {renderCheckboxList(genres, activeGenres, "genres")}
         </FilterCollapsable>
 
-        <FilterCollapsable title="Regions">
-          {renderCheckboxList(regions, activeRegions, "regions")}
-        </FilterCollapsable>
       </form>
     </aside>
   );
