@@ -10,9 +10,9 @@ const FilterCollapsable = (props: FilterCollapsableInterface) => {
   const [isExpanded, setIsExpanded] = useState(true);
 
   return (
-    <div className="p-4 bg-main-bright">
+    <div className={`px-5 py-3 bg-main-bright ${isExpanded ? "pb-5" : ""}`}>
       <button
-        className="flex justify-between items-center mb-3 w-full"
+        className={`flex justify-between items-center ${isExpanded ? "mb-3" : "mb-0"} w-full`}
         type="button"
         aria-expanded={isExpanded}
         onClick={() => setIsExpanded((expanded) => !expanded)}
