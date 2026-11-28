@@ -11,7 +11,7 @@ interface HeaderInterface {
 
 const Header = (props: HeaderInterface) => {
   return (
-    <header className="mx-auto my-0 w-full max-w-7/10 px-16">
+    <header className="mx-auto my-0 w-full max-w-330 px-16">
       <div className="flex items-center min-h-13.75 my-5">
         <Logo />
 
