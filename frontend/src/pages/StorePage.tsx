@@ -3,6 +3,7 @@ narrow the list with filters (for example platform, region or price), change the
 search by name. */
 
 import FilterMenu from "../components/organisms/FilterMenu";
+import StoreResults from "../components/organisms/StoreResults";
 
 const StorePage = () => {
   return (
@@ -17,7 +18,7 @@ const StorePage = () => {
         style={{ gridTemplateColumns: "220px calc(100% - 240px)" }}
       >
         <FilterMenu />
-        <section></section>
+        <StoreResults />
       </div>
     </>
   );
