@@ -3,7 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import MainLayout from "../components/layouts/MainLayout";
 import CheckoutLayout from "../components/layouts/CheckoutLayout";
 
-import HomePage from "../pages/Homepage";
+import HomePage from "../pages/HomePage";
 
 // Storefront & Product browsing
 const StorePage = lazy(() => import("../pages/StorePage"));

@@ -7,3 +7,11 @@
   --color-main-dark: #301078;
   --color-main-darkest: #1f0a4d;
 }
+
+.navbar-li {
+    @apply flex items-stretch h-12.5 list-none
+}
+
+h2 {
+    @apply text-5xl mb-7.5 block w-full text-left
+}
