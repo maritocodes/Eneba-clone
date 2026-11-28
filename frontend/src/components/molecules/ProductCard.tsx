@@ -1,0 +1,97 @@
+import { Link } from "react-router-dom";
+import Button from "../atoms/Button";
+import ProductCardPlatform from "../atoms/ProductCardPlatform";
+import type { ProductCardData } from "../../types/api";
+import { formatEur } from "../../utils/money";
+
+interface ProductCardProps {
+  product: ProductCardData;
+  onAddToCart?: (product: ProductCardData) => void;
+}
+
+const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
+  const productUrl = `/products/${product.slug}`;
+  const hasDiscount =
+    product.originalPriceCents !== null &&
+    product.discountPercent !== null &&
+    product.discountPercent > 0;
+
+  return (
+    <div className="grid min-w-50 overflow-hidden">
+      {/* `group` covers the Link AND the buttons so hover stays active on both */}
+      <div className="group overflow-hidden border border-[#63e3c2] relative font-extrabold text-[1.2rem] bg-main-darkest h-105 flex flex-col">
+        {/* Full-card clickable overlay link below action buttons */}
+        <Link
+          to={productUrl}
+          aria-label={product.name}
+          className="aspect-3/4"
+        >
+          {/* Cover image */}
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            loading="lazy"
+            className="size-full object-cover shrink-0"
+          />
+        </Link>
+
+        {/* Sliding content panel: sits below the image at rest, slides up on card hover */}
+        <div className="relative z-20 flex flex-col bg-main-darkest transition-transform duration-300 ease-out group-hover:-translate-y-23">
+          <Link to={productUrl} className="absolute inset-x-0 -inset-y-5 z-10" />
+          {/* Platform bar overlaps bottom edge of image */}
+          <div className="-mt-5.5">
+            <ProductCardPlatform platform={product.platform} />
+          </div>
+
+          {/* Spacious Title & Region */}
+          <div className="grid pt-3.75 px-3.75 pb-2.5">
+            <div className="overflow-hidden min-h-10">
+              <span className="line-clamp-2 text-xs leading-snug">
+                {product.name}
+              </span>
+            </div>
+            <div className="text-[#23c299] text-xs uppercase whitespace-nowrap text-ellipsis overflow-hidden">
+              {product.region}
+            </div>
+          </div>
+
+          {/* Price & Discount */}
+          <div className="px-3.75 pb-3.75">
+            <div className="text-[#b3aac9] text-xs flex items-center gap-1.5 min-h-4">
+              <span>From</span>
+              {hasDiscount && (
+                <>
+                  <span className="line-through opacity-75">
+                    {formatEur(product.originalPriceCents!)}
+                  </span>
+                  <span className="text-[#63e3c2]">
+                    -{product.discountPercent}%
+                  </span>
+                </>
+              )}
+            </div>
+            <div className="flex items-center gap-2.5 mb-4.5">
+              <span className="text-2xl font-bold leading-none whitespace-nowrap">
+                {formatEur(product.lowestPriceCents)}
+              </span>
+            </div>
+          </div>
+
+          <div className="gap-2 px-3.75 pb-3.75 flex flex-col relative z-20">
+            <Button
+              variant="primary"
+              onClick={() => onAddToCart?.(product)}
+            >
+              Add to cart
+            </Button>
+            <Button variant="secondary" href={`${productUrl}#offers`}>
+              View offers
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductCard;

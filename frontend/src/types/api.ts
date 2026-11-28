@@ -1,0 +1,48 @@
+import type { Platform } from "../constants/platforms";
+
+export interface ProductCardData {
+  id: string;
+  slug: string;
+  name: string;
+  platform: Platform | (string & {});
+  region: string;
+  genre: string;
+  imageUrl: string;
+  lowestPriceCents: number;
+  originalPriceCents: number | null;
+  discountPercent: number | null;
+  offersCount: number;
+  salesCount: number;
+  releaseDate: string;
+}
+
+export interface BannerBlockData {
+  imageUrl: string;
+  ctaText: string;
+  ctaHref: string;
+}
+
+export interface ProductCarouselBlockData {
+  viewAllHref: string;
+  products: ProductCardData[];
+}
+
+export type HomepageBlock =
+  | {
+      id: string;
+      type: "banner";
+      title: string;
+      subtitle: string | null;
+      data: BannerBlockData;
+    }
+  | {
+      id: string;
+      type: "product_carousel";
+      title: string;
+      subtitle: string | null;
+      data: ProductCarouselBlockData;
+    };
+
+export interface HomepageResponse {
+  blocks: HomepageBlock[];
+}

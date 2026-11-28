@@ -1,0 +1,25 @@
+const WishlistButton = () => {
+  return (
+    <a className="h-full flex items-center p-2.5 cursor-pointer text-inherit" href="/#">
+      <svg
+        viewBox="0 0 24 24"
+        height="24"
+        width="24"
+        xmlns="http://www.w3.org/2000/svg"
+        stroke-width="1.5"
+        className=""
+        style={{ maxWidth: "24px", minWidth: "24px", height: "auto" }}
+      >
+        <path
+          d="M12,21.844l-9.588-10A5.672,5.672,0,0,1,1.349,5.293h0a5.673,5.673,0,0,1,9.085-1.474L12,5.384l1.566-1.565a5.673,5.673,0,0,1,9.085,1.474h0a5.673,5.673,0,0,1-1.062,6.548Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+    </a>
+  );
+};
+
+export default WishlistButton;

@@ -86,7 +86,7 @@ func (h *HomepageHandler) Get(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if cfg.Limit <= 0 || cfg.Limit > 20 {
-				cfg.Limit = 5
+				cfg.Limit = 15
 			}
 			products, err := h.resolveCarouselProducts(r.Context(), cfg)
 			if err != nil {

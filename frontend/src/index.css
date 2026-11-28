@@ -1,1 +1,65 @@
 @import "tailwindcss";
+
+@layer base {
+  @font-face {
+    font-family: "Metropolis";
+    src: url("./assets/fonts/Metropolis-Regular.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Metropolis";
+    src: url("./assets/fonts/Metropolis-Medium.otf") format("opentype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Metropolis";
+    src: url("./assets/fonts/Metropolis-SemiBold.otf") format("opentype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Metropolis";
+    src: url("./assets/fonts/Metropolis-Bold.otf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Metropolis";
+    src: url("./assets/fonts/Metropolis-ExtraBold.otf") format("opentype");
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+  }
+}
+
+@theme {
+  --font-sans: "Metropolis", sans-serif;
+  --color-action: #fad318;
+  --color-action-hover: #f0a613;
+  --color-main: #4618ac;
+  --color-main-dark: #301078;
+  --color-main-darkest: #1f0a4d;
+}
+
+
+.navbar-li {
+    @apply flex items-stretch h-12.5 list-none
+}
+
+h2 {
+    @apply text-3xl font-extrabold mb-7.5 block w-full text-left;
+}
+
+button, a {
+    @apply transition-colors duration-150 ease-in-out
+}
