@@ -72,7 +72,7 @@ const HomePage = () => {
   let carouselIndex = 0;
 
   return (
-    <div className="max-w-310 mx-auto px-5">
+    <>
       {blocks.map((block) => {
         if (block.type === "banner") {
           return (
@@ -95,7 +95,7 @@ const HomePage = () => {
           />
         );
       })}
-    </div>
+    </>
   );
 };
 

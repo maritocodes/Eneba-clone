@@ -7,7 +7,7 @@ const MainLayout = () => {
     <div className="min-h-screen flex flex-col">
       <Header variant="store" />
       <main className="flex-1">
-        <div>
+        <div className="max-w-310 mx-auto px-5">
           <Outlet />
         </div>
       </main>
