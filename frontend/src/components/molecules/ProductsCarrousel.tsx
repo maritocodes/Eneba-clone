@@ -85,7 +85,7 @@ const ProductsCarrousel = ({
         onClick={() => handleScroll(-1)}
         disabled={!canScrollLeft}
         aria-label="Scroll left"
-        className="flex items-center justify-center absolute left-0 top-2/5 z-50 -translate-y-1/2 text-black p-5 bg-[rgba(255,255,255,.7)] hover:bg-white hover:cursor-pointer border-none opacity-0 pointer-events-none transition-opacity duration-200 group-hover/carousel:opacity-100 group-hover/carousel:pointer-events-auto disabled:opacity-0 disabled:pointer-events-none disabled:group-hover/carousel:opacity-0 disabled:cursor-not-allowed"
+        className="flex items-center justify-center absolute left-0 top-2/5 z-40 -translate-y-1/2 text-black p-5 bg-[rgba(255,255,255,.7)] hover:bg-white hover:cursor-pointer border-none opacity-0 pointer-events-none transition-opacity duration-200 group-hover/carousel:opacity-100 group-hover/carousel:pointer-events-auto disabled:opacity-0 disabled:pointer-events-none disabled:group-hover/carousel:opacity-0 disabled:cursor-not-allowed"
       >
         <svg width="9" height="15" viewBox="0 0 9 15" aria-hidden="true">
           <path
@@ -114,7 +114,7 @@ const ProductsCarrousel = ({
         onClick={() => handleScroll(1)}
         disabled={!canScrollRight}
         aria-label="Scroll right"
-        className="flex items-center justify-center absolute right-0 top-2/5 z-50 -translate-y-1/2 text-black p-5 bg-[rgba(255,255,255,.7)] hover:bg-white hover:cursor-pointer border-none opacity-0 pointer-events-none transition-opacity duration-200 group-hover/carousel:opacity-100 group-hover/carousel:pointer-events-auto disabled:opacity-0 disabled:pointer-events-none disabled:group-hover/carousel:opacity-0 disabled:cursor-not-allowed"
+        className="flex items-center justify-center absolute right-0 top-2/5 z-40 -translate-y-1/2 text-black p-5 bg-[rgba(255,255,255,.7)] hover:bg-white hover:cursor-pointer border-none opacity-0 pointer-events-none transition-opacity duration-200 group-hover/carousel:opacity-100 group-hover/carousel:pointer-events-auto disabled:opacity-0 disabled:pointer-events-none disabled:group-hover/carousel:opacity-0 disabled:cursor-not-allowed"
       >
         <svg width="9" height="15" viewBox="0 0 9 15" aria-hidden="true">
           <path
