@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../atoms/Button";
 import ProductCardPlatform from "../atoms/ProductCardPlatform";
@@ -10,6 +11,7 @@ interface ProductCardProps {
 }
 
 const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
   const productUrl = `/products/${product.slug}`;
   const hasPromo =
     product.promoPriceCents !== null &&
@@ -45,9 +47,10 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           {/* Cover image */}
           <img
             src={product.imageUrl}
-            alt={product.name}
+            alt={imageLoaded ? product.name : ""}
             loading="lazy"
-            className="size-full object-cover object-top"
+            onLoad={() => setImageLoaded(true)}
+            className="size-full bg-main-bright object-cover object-top"
           />
         </Link>
 
