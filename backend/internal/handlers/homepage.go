@@ -118,8 +118,8 @@ func (h *HomepageHandler) resolveCarouselProducts(ctx context.Context, cfg carou
 	case "best_sellers":
 		orderBy = "p.sales_count DESC, p.name ASC"
 	case "top_deals":
-		whereClause = "WHERE p.original_price_cents IS NOT NULL AND p.original_price_cents > pp.lowest_price_cents"
-		orderBy = "((p.original_price_cents - pp.lowest_price_cents)::float / p.original_price_cents) DESC, p.sales_count DESC"
+		whereClause = "WHERE p.promo_price_cents IS NOT NULL AND p.promo_price_cents < pp.lowest_price_cents"
+		orderBy = "((pp.lowest_price_cents - p.promo_price_cents)::float / pp.lowest_price_cents) DESC, p.sales_count DESC"
 	case "new_releases":
 		orderBy = "p.release_date DESC, p.sales_count DESC"
 	case "platform":
@@ -142,8 +142,8 @@ func (h *HomepageHandler) resolveCarouselProducts(ctx context.Context, cfg carou
 			GROUP BY product_id
 		)
 		SELECT
-			p.id::text, p.slug, p.name, p.platform, p.region, p.genre,
-			p.image_url, pp.lowest_price_cents, p.original_price_cents,
+			p.id::text, p.slug, p.name, p.category, p.platform, p.region, p.genre,
+			p.image_url, pp.lowest_price_cents, p.original_price_cents, p.promo_price_cents,
 			pp.offers_count, p.sales_count, p.release_date
 		FROM products p
 		INNER JOIN product_pricing pp ON pp.product_id = p.id
