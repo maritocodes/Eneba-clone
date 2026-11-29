@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import StoreSort from "../atoms/StoreSort";
 import type { ProductCardData } from "../../types/api";
 import ProductCard from "../molecules/ProductCard";
+import Pagination from "../molecules/Pagination";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL?.replace(/\/+$/, "") ||
@@ -126,51 +127,11 @@ const StoreResults = ({ onAddToCart }: StoreResultsProps) => {
       )}
 
       {totalPages > 1 && (
-        <ul className="flex items-center justify-center gap-2 mt-6">
-          <li>
-            <button
-              type="button"
-              disabled={currentPage <= 1}
-              onClick={() => goToPage(currentPage - 1)}
-              className="px-3 py-1.5 text-sm font-bold border border-white/25 bg-main-bright disabled:opacity-40 disabled:cursor-not-allowed hover:cursor-pointer"
-            >
-              Prev
-            </button>
-          </li>
-
-          {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
-            (pageNum) => {
-              const isActive = pageNum === currentPage;
-              return (
-                <li key={pageNum}>
-                  <button
-                    type="button"
-                    aria-current={isActive ? "page" : undefined}
-                    onClick={() => goToPage(pageNum)}
-                    className={`px-3 py-1.5 text-sm font-extrabold border cursor-pointer ${
-                      isActive
-                        ? "bg-action text-black border-action"
-                        : "bg-main-bright text-white border-white/25 hover:border-white/60"
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                </li>
-              );
-            },
-          )}
-
-          <li>
-            <button
-              type="button"
-              disabled={currentPage >= totalPages}
-              onClick={() => goToPage(currentPage + 1)}
-              className="px-3 py-1.5 text-sm font-bold border border-white/25 bg-main-bright disabled:opacity-40 disabled:cursor-not-allowed hover:cursor-pointer"
-            >
-              Next
-            </button>
-          </li>
-        </ul>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={goToPage}
+        />
       )}
     </section>
   );
