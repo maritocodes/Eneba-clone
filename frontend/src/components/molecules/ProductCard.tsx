@@ -47,7 +47,7 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
             src={product.imageUrl}
             alt={product.name}
             loading="lazy"
-            className="size-full object-cover"
+            className="size-full object-cover object-top"
           />
         </Link>
 
