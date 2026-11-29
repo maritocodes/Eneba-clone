@@ -46,3 +46,18 @@ export type HomepageBlock =
 export interface HomepageResponse {
   blocks: HomepageBlock[];
 }
+
+export interface FilterFacet {
+  value: string;
+  count: number;
+}
+
+export interface ProductFiltersResponse {
+  platforms: FilterFacet[];
+  regions: FilterFacet[];
+  genres: FilterFacet[];
+  priceRange?: {
+    minCents: number;
+    maxCents: number;
+  };
+}

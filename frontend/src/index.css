@@ -44,12 +44,21 @@
 
 @theme {
   --font-sans: "Metropolis", sans-serif;
-  --color-action: #fad318;
-  --color-action-hover: #f0a613;
+
   --color-main: #4618ac;
   --color-main-dark: #301078;
   --color-main-darkest: #1f0a4d;
   --color-main-bright: #5825cc;
+
+  --color-action: #fad318;
+  --color-action-hover: #f0a613;
+
+  --color-accent: #63e3c2;
+
+  --color-discount: #84e916;
+  
+  --shadow-input: inset 0 1px 3px #1f0a4d;
+  
 }
 
 

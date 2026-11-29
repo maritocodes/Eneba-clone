@@ -24,14 +24,14 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
         <Link
           to={productUrl}
           aria-label={product.name}
-          className="aspect-3/4"
+          className="h-66 w-full shrink-0 block"
         >
           {/* Cover image */}
           <img
             src={product.imageUrl}
             alt={product.name}
             loading="lazy"
-            className="size-full object-cover shrink-0"
+            className="size-full object-cover"
           />
         </Link>
 

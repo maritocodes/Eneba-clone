@@ -349,7 +349,7 @@ const Search = () => {
                 <button
                   type="button"
                   onClick={() => executeSearch(trimmedQuery)}
-                  className="px-3 py-1.5 text-xs font-extrabold bg-[#63e3c2] text-black hover:cursor-pointer shrink-0"
+                  className="px-3 py-1.5 text-xs font-extrabold bg-accent text-black hover:cursor-pointer shrink-0"
                 >
                   Go to Store
                 </button>
