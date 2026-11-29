@@ -28,6 +28,7 @@ func (h *ProductHandler) List(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 
 	searchTerm := strings.TrimSpace(q.Get("q"))
+	categories := parseCSV(q.Get("category"))
 	platforms := parseCSV(q.Get("platform"))
 	regions := parseCSV(q.Get("region"))
 	genres := parseCSV(q.Get("genre"))
@@ -82,6 +83,12 @@ func (h *ProductHandler) List(w http.ResponseWriter, r *http.Request) {
 		argIdx++
 
 		conditions = append(conditions, fmt.Sprintf("(p.name ILIKE $%d OR word_similarity($%d, p.name) >= 0.3)", likeIdx, trgmIdx))
+	}
+
+	if len(categories) > 0 {
+		conditions = append(conditions, fmt.Sprintf("p.category = ANY($%d::text[])", argIdx))
+		args = append(args, categories)
+		argIdx++
 	}
 
 	if len(platforms) > 0 {
@@ -153,8 +160,8 @@ func (h *ProductHandler) List(w http.ResponseWriter, r *http.Request) {
 
 	listQuery := pricingCTE + fmt.Sprintf(`
 		SELECT
-			p.id::text, p.slug, p.name, p.platform, p.region, p.genre,
-			p.image_url, pp.lowest_price_cents, p.original_price_cents,
+			p.id::text, p.slug, p.name, p.category, p.platform, p.region, p.genre,
+			p.image_url, pp.lowest_price_cents, p.original_price_cents, p.promo_price_cents,
 			pp.offers_count, p.sales_count, p.release_date
 		FROM products p
 		INNER JOIN product_pricing pp ON pp.product_id = p.id
@@ -213,6 +220,7 @@ func (h *ProductHandler) Filters(w http.ResponseWriter, r *http.Request) {
 	baseCTE := fmt.Sprintf(`
 		WITH matched_products AS (
 			SELECT
+				p.category,
 				p.platform,
 				p.region,
 				p.genre,
@@ -227,6 +235,12 @@ func (h *ProductHandler) Filters(w http.ResponseWriter, r *http.Request) {
 			%s
 		)
 	`, whereClause)
+
+	categories, err := h.queryFacets(r, baseCTE+`SELECT category, COUNT(*)::int FROM matched_products GROUP BY category ORDER BY count DESC, category ASC`, args...)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to load category filters")
+		return
+	}
 
 	platforms, err := h.queryFacets(r, baseCTE+`SELECT platform, COUNT(*)::int FROM matched_products GROUP BY platform ORDER BY count DESC, platform ASC`, args...)
 	if err != nil {
@@ -258,6 +272,7 @@ func (h *ProductHandler) Filters(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, models.ProductFiltersResponse{
+		Categories: categories,
 		Platforms:  platforms,
 		Regions:    regions,
 		Genres:     genres,
@@ -277,8 +292,8 @@ func (h *ProductHandler) GetBySlug(w http.ResponseWriter, r *http.Request) {
 	err := h.db.QueryRow(
 		r.Context(),
 		`SELECT
-			p.id::text, p.slug, p.name, p.description, p.platform, p.region, p.genre,
-			p.image_url, COALESCE(MIN(o.price_cents), 0), p.original_price_cents,
+			p.id::text, p.slug, p.name, p.category, p.description, p.platform, p.region, p.genre,
+			p.image_url, COALESCE(MIN(o.price_cents), 0), p.original_price_cents, p.promo_price_cents,
 			COUNT(o.id)::int, p.sales_count, p.release_date
 		FROM products p
 		LEFT JOIN offers o ON o.product_id = p.id AND o.is_active = true
@@ -289,6 +304,7 @@ func (h *ProductHandler) GetBySlug(w http.ResponseWriter, r *http.Request) {
 		&detail.ID,
 		&detail.Slug,
 		&detail.Name,
+		&detail.Category,
 		&detail.Description,
 		&detail.Platform,
 		&detail.Region,
@@ -296,6 +312,7 @@ func (h *ProductHandler) GetBySlug(w http.ResponseWriter, r *http.Request) {
 		&detail.ImageURL,
 		&detail.LowestPriceCents,
 		&detail.OriginalPriceCents,
+		&detail.PromoPriceCents,
 		&detail.OffersCount,
 		&detail.SalesCount,
 		&releaseDate,
@@ -433,12 +450,14 @@ func scanProductCard(rows pgx.Rows) (models.ProductCard, error) {
 		&c.ID,
 		&c.Slug,
 		&c.Name,
+		&c.Category,
 		&c.Platform,
 		&c.Region,
 		&c.Genre,
 		&c.ImageURL,
 		&c.LowestPriceCents,
 		&c.OriginalPriceCents,
+		&c.PromoPriceCents,
 		&c.OffersCount,
 		&c.SalesCount,
 		&releaseDate,

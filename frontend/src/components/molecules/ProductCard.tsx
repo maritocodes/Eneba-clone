@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../atoms/Button";
 import ProductCardPlatform from "../atoms/ProductCardPlatform";
@@ -10,16 +11,33 @@ interface ProductCardProps {
 }
 
 const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
   const productUrl = `/products/${product.slug}`;
-  const hasDiscount =
-    product.originalPriceCents !== null &&
-    product.discountPercent !== null &&
-    product.discountPercent > 0;
+  const hasPromo =
+    product.promoPriceCents !== null &&
+    product.promoPriceCents > 0 &&
+    product.promoPriceCents < product.lowestPriceCents;
+
+  const displayPriceCents = hasPromo
+    ? product.promoPriceCents!
+    : product.lowestPriceCents;
+
+  const promoDiscountPercent = hasPromo
+    ? Math.round(
+        ((product.lowestPriceCents - product.promoPriceCents!) /
+          product.lowestPriceCents) *
+          100
+      )
+    : null;
 
   return (
     <div className="grid min-w-50 overflow-hidden">
       {/* `group` covers the Link AND the buttons so hover stays active on both */}
-      <div className="group overflow-hidden border border-[#63e3c2] relative font-extrabold text-[1.2rem] bg-main-darkest h-105 flex flex-col">
+      <div
+        className={`group overflow-hidden border border-main ${
+          hasPromo ? "border-discount!" : ""
+        } relative font-extrabold text-[1.2rem] bg-main-darkest h-105 flex flex-col`}
+      >
         {/* Full-card clickable overlay link below action buttons */}
         <Link
           to={productUrl}
@@ -29,9 +47,10 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           {/* Cover image */}
           <img
             src={product.imageUrl}
-            alt={product.name}
+            alt={imageLoaded ? product.name : ""}
             loading="lazy"
-            className="size-full object-cover"
+            onLoad={() => setImageLoaded(true)}
+            className="size-full bg-main-bright object-cover object-top"
           />
         </Link>
 
@@ -55,24 +74,26 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
             </div>
           </div>
 
-          {/* Price & Discount */}
+          {/* Price & Promo Discount */}
           <div className="px-3.75 pb-3.75">
             <div className="text-[#b3aac9] text-xs flex items-center gap-1.5 min-h-4">
               <span>From</span>
-              {hasDiscount && (
+              {hasPromo && (
                 <>
                   <span className="line-through opacity-75">
-                    {formatEur(product.originalPriceCents!)}
+                    {formatEur(product.lowestPriceCents)}
                   </span>
-                  <span className="text-[#63e3c2]">
-                    -{product.discountPercent}%
-                  </span>
+                  {promoDiscountPercent !== null && promoDiscountPercent > 0 && (
+                    <span className="text-discount">
+                      -{promoDiscountPercent}%
+                    </span>
+                  )}
                 </>
               )}
             </div>
             <div className="flex items-center gap-2.5 mb-4.5">
               <span className="text-2xl font-bold leading-none whitespace-nowrap">
-                {formatEur(product.lowestPriceCents)}
+                {formatEur(displayPriceCents)}
               </span>
             </div>
           </div>

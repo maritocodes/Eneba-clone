@@ -7,6 +7,12 @@ const API_BASE_URL =
   import.meta.env.VITE_API_URL?.replace(/\/+$/, "") ||
   "http://localhost:8080/api/v1";
 
+const CATEGORY_LABELS: Record<string, string> = {
+  game: "Games",
+  dlc: "DLCs",
+  gift_card: "Gift cards",
+};
+
 const parseCsvParam = (raw: string | null): string[] =>
   raw
     ? raw
@@ -31,6 +37,7 @@ const FilterMenu = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const searchQuery = searchParams.get("q") ?? "";
+  const activeCategories = parseCsvParam(searchParams.get("category"));
   const activePlatforms = parseCsvParam(searchParams.get("platform"));
   const activeGenres = parseCsvParam(searchParams.get("genre"));
   const activeRegions = parseCsvParam(searchParams.get("region"));
@@ -42,19 +49,18 @@ const FilterMenu = () => {
     centsToEurInput(searchParams.get("max_price_cents")),
   );
 
+  const [categories, setCategories] = useState<FilterFacet[]>([]);
   const [platforms, setPlatforms] = useState<FilterFacet[]>([]);
   const [genres, setGenres] = useState<FilterFacet[]>([]);
   const [regions, setRegions] = useState<FilterFacet[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Keep local EUR inputs synced if URL changes externally (e.g., back/forward navigation)
   useEffect(() => {
     setMinEur(centsToEurInput(searchParams.get("min_price_cents")));
     setMaxEur(centsToEurInput(searchParams.get("max_price_cents")));
   }, [searchParams]);
 
-  // Fetch facet counts scoped to the current search query `q`
   useEffect(() => {
     const controller = new AbortController();
 
@@ -74,6 +80,7 @@ const FilterMenu = () => {
         }
 
         const data: ProductFiltersResponse = await res.json();
+        setCategories(data.categories ?? []);
         setPlatforms(data.platforms ?? []);
         setGenres(data.genres ?? []);
         setRegions(data.regions ?? []);
@@ -93,7 +100,7 @@ const FilterMenu = () => {
   }, [searchQuery]);
 
   const updateArrayParam = (
-    key: "platform" | "genre" | "region",
+    key: "category" | "platform" | "genre" | "region",
     nextValues: string[],
   ) => {
     setSearchParams((prev) => {
@@ -109,10 +116,12 @@ const FilterMenu = () => {
   };
 
   const handleToggle = (
-    group: "platforms" | "genres" | "regions",
+    group: "categories" | "platforms" | "genres" | "regions",
     value: string,
   ) => {
-    if (group === "platforms") {
+    if (group === "categories") {
+      updateArrayParam("category", toggleValue(activeCategories, value));
+    } else if (group === "platforms") {
       updateArrayParam("platform", toggleValue(activePlatforms, value));
     } else if (group === "genres") {
       updateArrayParam("genre", toggleValue(activeGenres, value));
@@ -121,7 +130,6 @@ const FilterMenu = () => {
     }
   };
 
-  // Debounce EUR price range inputs into min_price_cents / max_price_cents
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSearchParams(
@@ -159,7 +167,8 @@ const FilterMenu = () => {
   const renderCheckboxList = (
     items: FilterFacet[],
     selected: string[],
-    group: "platforms" | "genres" | "regions",
+    group: "categories" | "platforms" | "genres" | "regions",
+    formatLabel?: (val: string) => string,
   ) => {
     if (isLoading) {
       return <div>Loading...</div>;
@@ -175,6 +184,7 @@ const FilterMenu = () => {
       <div className="flex flex-col gap-3">
         {items.map((item) => {
           const checked = selected.includes(item.value);
+          const label = formatLabel ? formatLabel(item.value) : item.value;
           return (
             <label
               key={item.value}
@@ -203,7 +213,7 @@ const FilterMenu = () => {
                 </svg>
               </span>
               <div className="inline-flex w-full justify-between text-sm">
-                <span>{item.value}</span>
+                <span>{label}</span>
                 <span className="text-white/60">{item.count}</span>
               </div>
             </label>
@@ -245,6 +255,15 @@ const FilterMenu = () => {
           </div>
         </FilterCollapsable>
 
+        <FilterCollapsable title="Product type" selected={activeCategories.length}>
+          {renderCheckboxList(
+            categories,
+            activeCategories,
+            "categories",
+            (val) => CATEGORY_LABELS[val] ?? val,
+          )}
+        </FilterCollapsable>
+
         <FilterCollapsable title="Regions" selected={activeRegions.length}>
           {renderCheckboxList(regions, activeRegions, "regions")}
         </FilterCollapsable>
@@ -256,7 +275,6 @@ const FilterMenu = () => {
         <FilterCollapsable title="Genres" selected={activeGenres.length}>
           {renderCheckboxList(genres, activeGenres, "genres")}
         </FilterCollapsable>
-
       </form>
     </aside>
   );

@@ -13,12 +13,14 @@ type ProductCard struct {
 	ID                 string `json:"id"`
 	Slug               string `json:"slug"`
 	Name               string `json:"name"`
+	Category           string `json:"category"`
 	Platform           string `json:"platform"`
 	Region             string `json:"region"`
 	Genre              string `json:"genre"`
 	ImageURL           string `json:"imageUrl"`
 	LowestPriceCents   int    `json:"lowestPriceCents"`
 	OriginalPriceCents *int   `json:"originalPriceCents"`
+	PromoPriceCents    *int   `json:"promoPriceCents"`
 	DiscountPercent    *int   `json:"discountPercent"`
 	OffersCount        int    `json:"offersCount"`
 	SalesCount         int    `json:"salesCount"`
@@ -73,6 +75,7 @@ type PriceRange struct {
 }
 
 type ProductFiltersResponse struct {
+	Categories []Facet    `json:"categories"`
 	Platforms  []Facet    `json:"platforms"`
 	Regions    []Facet    `json:"regions"`
 	Genres     []Facet    `json:"genres"`

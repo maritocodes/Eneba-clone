@@ -14,6 +14,7 @@ export interface ProductCardData {
   offersCount: number;
   salesCount: number;
   releaseDate: string;
+  promoPriceCents: number;
 }
 
 export interface BannerBlockData {
@@ -53,6 +54,7 @@ export interface FilterFacet {
 }
 
 export interface ProductFiltersResponse {
+  categories: FilterFacet[];
   platforms: FilterFacet[];
   regions: FilterFacet[];
   genres: FilterFacet[];
