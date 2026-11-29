@@ -4,6 +4,7 @@ import StoreSort from "../atoms/StoreSort";
 import type { ProductCardData } from "../../types/api";
 import ProductCard from "../molecules/ProductCard";
 import Pagination from "../molecules/Pagination";
+import ActiveFiltersBar from "../molecules/ActiveFiltersBar";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL?.replace(/\/+$/, "") ||
@@ -96,6 +97,8 @@ const StoreResults = ({ onAddToCart }: StoreResultsProps) => {
 
   return (
     <section className="w-full">
+      <ActiveFiltersBar />
+      
       <div className="flex items-center mb-2.5">
         <span className="w-full mr-5 mb-2.5 text-sm">
           Results found:{` `}

@@ -194,7 +194,7 @@ const Search = () => {
                   type="button"
                   onClick={handleClearInput}
                   aria-label="Clear search input"
-                  className="px-2 py-1 text-white/70 text-xl hover:text-white hover:cursor-pointer font-bold"
+                  className="px-2 py-1 text-white/70 text-xl hover:text-action-hover hover:cursor-pointer font-bold"
                 >
                   ✕
                 </button>
