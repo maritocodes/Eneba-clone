@@ -23,7 +23,7 @@ const Header = (props: HeaderInterface) => {
       <Logo className="w-25" />
       {user ? (
         <UserButton user={user} logout={logout} variant={props.variant} />
-      ) : null}
+    ) : null}
     </header>
   ) : (
     <header className="mx-auto my-0 w-full max-w-330 px-16">
@@ -40,7 +40,7 @@ const Header = (props: HeaderInterface) => {
 
         {props.variant === "store" ? (
           <div className="flex flex-[0_0_auto] self-stretch">
-            <CartButton />
+            <CartButton isAuthenticated={isAuthenticated} />
           </div>
         ) : (
           <></>

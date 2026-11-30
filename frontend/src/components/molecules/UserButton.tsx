@@ -47,7 +47,7 @@ const UserButton = ({ user, logout, variant }: UserButtonProps) => {
   }, [isOpen]);
 
   return (
-    <div className="flex items-center relative self-stretch">
+    <div ref={containerRef} className="flex items-center relative self-stretch">
       {isOpen && (
         <div
           aria-hidden="true"
@@ -109,7 +109,7 @@ const UserButton = ({ user, logout, variant }: UserButtonProps) => {
               </li>
 
               <li>
-                <hr className="my-1 mx-5 border-b border-white/10" />
+                <hr className="my-1 mx-5 border-b border-b-white/10" />
               </li>
 
               {variant === "store" ? (
