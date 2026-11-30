@@ -69,14 +69,14 @@ const CheckoutCartItem = ({ item }: CheckoutCartItemInterface) => {
             {item.product.name}
           </Link>
 
-          <div className="flex justify-end gap-12 items-center mt-2">
+          <div className="flex justify-end gap-12 items-center mt-2 mb-1">
             <div className="grid grid-flow-col gap-3 items-center text-lg">
               <button
                 type="button"
                 onClick={() => handleQuantityChange(item.quantity - 1)}
                 disabled={isMutating || item.quantity <= 1}
                 aria-label="Decrease quantity"
-                className=" font-semibold w-7 text-white enabled:hover:bg-[rgba(0,0,0,0.25)] enabled:hover:border enabled:hover:border-action disabled:opacity-40 disabled:cursor-default enabled:hover:cursor-pointer"
+                className=" font-semibold w-7 border border-transparent text-white enabled:hover:bg-[rgba(0,0,0,0.25)] enabled:hover:border-action disabled:opacity-40 disabled:cursor-default enabled:hover:cursor-pointer"
               >
                 -
               </button>
@@ -88,7 +88,7 @@ const CheckoutCartItem = ({ item }: CheckoutCartItemInterface) => {
                 onClick={() => handleQuantityChange(item.quantity + 1)}
                 disabled={isMutating || item.quantity >= MAX_QUANTITY}
                 aria-label="Increase quantity"
-                className=" font-semibold w-7 text-white hover:bg-[rgba(0,0,0,0.25)] hover:border hover:border-action disabled:opacity-40 disabled:cursor-default hover:cursor-pointer"
+                className=" font-semibold w-7 border border-transparent text-white hover:bg-[rgba(0,0,0,0.25)] enabledhover:border-action disabled:opacity-40 disabled:cursor-default hover:cursor-pointer"
               >
                 +
               </button>
