@@ -66,7 +66,12 @@ const AddedToCart = ({ cart, isOpen, onClose }: AddedToCartProps) => {
           <Button className="w-full" onClick={onClose}>
             Continue shopping
           </Button>
-          <Button className="w-full" variant="secondary" href="/checkout">
+          <Button
+            className="w-full"
+            variant="secondary"
+            href="/checkout"
+            onClick={onClose}
+          >
             View cart
           </Button>
         </div>
