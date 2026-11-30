@@ -15,9 +15,8 @@ import AuthPage from "../pages/AuthPage";
 import AccountPage from "../pages/AccountPage"
 import AccountLayout from "../components/layouts/AccountLayout";
 
-// Cart & Checkout
-// const CartPage = lazy(() => import("../pages/CartPage"));
-// const CheckoutPage = lazy(() => import("../pages/CheckoutPage"));
+// Checkout
+const CheckoutPage = lazy(() => import("../pages/CheckoutPage"));
 
 // Orders
 // const OrdersPage = lazy(() => import("../pages/OrdersPage"));
@@ -35,7 +34,6 @@ const AppRoutes = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/store" element={<StorePage />} />
           {/* <Route path="/products/:slug" element={<ProductPage />} /> */}
-          {/* <Route path="/cart" element={<CartPage />} /> */}
           {/* <Route path="/orders" element={<OrdersPage />} /> */}
           {/* <Route path="/orders/:id" element={<OrderDetailPage />} /> */}
         </Route>
@@ -50,7 +48,7 @@ const AppRoutes = () => {
         </Route>
 
         <Route element={<CheckoutLayout />}>
-          {/* <Route path="/checkout" element={<CheckoutPage />} /> */}
+          <Route path="/checkout/*" element={<CheckoutPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
