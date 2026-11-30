@@ -1,6 +1,5 @@
 import CartButton from "../atoms/CartButton";
 import Logo from "../atoms/Logo";
-import WishlistButton from "../atoms/WhislistButton";
 import Search from "../molecules/Search";
 import { useAuth } from "../../contexts/AuthContext";
 import AuthButton from "../atoms/AuthButton";
