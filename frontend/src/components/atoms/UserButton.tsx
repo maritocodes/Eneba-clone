@@ -81,9 +81,9 @@ const UserButton = ({ user, logout, variant }: UserButtonProps) => {
             </svg>
             <ul className="py-2.5 text-sm">
               <li>
-                <a
+                <Link
                   className={`${variant === "account" ? "hover:bg-black/10 text-black/60" : "hover:bg-black/40 text-white"} py-2.5 px-5`}
-                  href=""
+                  to="/account"
                   style={{
                     display: "grid",
                     gridTemplateAreas: '"img name" "img email"',
@@ -104,7 +104,7 @@ const UserButton = ({ user, logout, variant }: UserButtonProps) => {
                   <div className={`${variant === "account" ? "text-black/60" : "text-white/60"} [grid-area:email] text-sm  text-ellipsis `}>
                     {user.email}
                   </div>
-                </a>
+                </Link>
               </li>
 
               <li>
