@@ -58,8 +58,9 @@ const UserButton = ({ user, logout, variant }: UserButtonProps) => {
 
       <button
         onClick={() => setIsOpen(true)}
-        className="bg-none border-none p-2.5 transition-all duration-150 ease-in-out cursor-pointer"
+        className={`${variant === "account" ? "inline-flex gap-5 items-center" : ""} bg-none border-none p-2.5 transition-all duration-150 ease-in-out cursor-pointer`}
       >
+        {variant === "account" ? <span className="font-extrabold text-sm">{user.email}</span> : null}
         <img
           className="size-8 rounded-full border border-[#c5b1f1] object-cover"
           src="/pfp.svg"
