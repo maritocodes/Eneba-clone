@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import Chevron from "./Chevron";
+import Chevron from "../atoms/Chevron";
 
 interface SortOption {
   value: string;

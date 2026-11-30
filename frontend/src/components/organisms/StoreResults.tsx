@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import StoreSort from "../atoms/StoreSort";
+import StoreSort from "../molecules/StoreSort";
 import type { ProductCardData } from "../../types/api";
 import ProductCard from "../molecules/ProductCard";
 import Pagination from "../molecules/Pagination";

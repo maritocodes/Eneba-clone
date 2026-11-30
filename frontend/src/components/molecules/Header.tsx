@@ -1,9 +1,9 @@
-import CartButton from "../atoms/CartButton";
+import CartButton from "./CartButton";
 import Logo from "../atoms/Logo";
-import Search from "../molecules/Search";
+import Search from "./Search";
 import { useAuth } from "../../contexts/AuthContext";
 import AuthButton from "../atoms/AuthButton";
-import UserButton from "../atoms/UserButton";
+import UserButton from "../layouts/UserButton";
 
 type HeaderVariant = "store" | "checkout" | "auth" | "account";
 
