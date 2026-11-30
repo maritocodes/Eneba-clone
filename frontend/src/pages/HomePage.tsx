@@ -2,58 +2,21 @@
 banner, best sellers or deals. Each block gets its content from its own backend service or
 database, so the frontend only displays what it receives and nothing is hardcoded there. */
 
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import HomePageBlock from "../components/organisms/HomePageBlock";
-import Button from "../components/atoms/Button";
-import type {
-  HomepageBlock,
-  HomepageResponse,
-  ProductCardData,
-} from "../types/api";
-
-const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8080/api/v1";
+import { useHomepage } from "../hooks/useHomepage";
+import type { ProductCardData } from "../types/api";
 
 const HomePage = () => {
-  const [blocks, setBlocks] = useState<HomepageBlock[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { blocks, isLoading, error } = useHomepage();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadHomepage() {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await fetch(`${API_BASE}/homepage`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) {
-          throw new Error(`Failed to load homepage (${res.status})`);
-        }
-        const json: HomepageResponse = await res.json();
-        setBlocks(json.blocks ?? []);
-      } catch (err) {
-        if ((err as Error).name !== "AbortError") {
-          setError((err as Error).message);
-        }
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadHomepage();
-    return () => controller.abort();
-  }, []);
 
   // Until CartContext is wired up, clicking "Add to cart" opens the product's cheapest offer
   const handleAddToCart = (product: ProductCardData) => {
     navigate(`/products/${product.slug}`);
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="py-20 text-center opacity-75">
         Loading storefront deals...
@@ -75,9 +38,7 @@ const HomePage = () => {
     <>
       {blocks.map((block) => {
         if (block.type === "banner") {
-          return (
-            <></>
-          );
+          return <></>;
         }
 
         const variant = carouselIndex % 2 === 0 ? "primary" : "secondary";

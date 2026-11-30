@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import FilterCollapsable from "../molecules/FilterCollapsable";
-import type { FilterFacet, ProductFiltersResponse } from "../../types/api";
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL?.replace(/\/+$/, "") ||
-  "http://localhost:8080/api/v1";
+import { useProductFilters } from "../../hooks/useProductFilters";
+import type { FilterFacet } from "../../types/api";
 
 const CATEGORY_LABELS: Record<string, string> = {
   game: "Games",
@@ -49,55 +46,19 @@ const FilterMenu = () => {
     centsToEurInput(searchParams.get("max_price_cents")),
   );
 
-  const [categories, setCategories] = useState<FilterFacet[]>([]);
-  const [platforms, setPlatforms] = useState<FilterFacet[]>([]);
-  const [genres, setGenres] = useState<FilterFacet[]>([]);
-  const [regions, setRegions] = useState<FilterFacet[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    categories,
+    platforms,
+    genres,
+    regions,
+    isLoading,
+    error,
+  } = useProductFilters(searchQuery);
 
   useEffect(() => {
     setMinEur(centsToEurInput(searchParams.get("min_price_cents")));
     setMaxEur(centsToEurInput(searchParams.get("max_price_cents")));
   }, [searchParams]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const loadFilters = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const url = new URL(`${API_BASE_URL}/products/filters`);
-        if (searchQuery.trim()) {
-          url.searchParams.set("q", searchQuery.trim());
-        }
-
-        const res = await fetch(url.toString(), { signal: controller.signal });
-        if (!res.ok) {
-          throw new Error(`Failed to load filters (${res.status})`);
-        }
-
-        const data: ProductFiltersResponse = await res.json();
-        setCategories(data.categories ?? []);
-        setPlatforms(data.platforms ?? []);
-        setGenres(data.genres ?? []);
-        setRegions(data.regions ?? []);
-      } catch (err) {
-        if ((err as Error).name !== "AbortError") {
-          setError((err as Error).message || "Failed to load filters");
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    loadFilters();
-    return () => controller.abort();
-  }, [searchQuery]);
 
   const updateArrayParam = (
     key: "category" | "platform" | "genre" | "region",
