@@ -1,9 +1,12 @@
 package handlers
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"net/http"
 	"net/mail"
+
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -34,6 +37,14 @@ type loginRequest struct {
 	Password string `json:"password"`
 }
 
+func generateEnebianUsername() (string, error) {
+	buf := make([]byte, 4) // 8 hex chars -> "enebian_a1b2c3d4" (16 chars total, fits 2..32)
+	if _, err := rand.Read(buf); err != nil {
+		return "", err
+	}
+	return "enebian_" + hex.EncodeToString(buf), nil
+}
+
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	var req registerRequest
 	if err := decodeJSON(r, &req); err != nil {
@@ -42,6 +53,15 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	username := strings.TrimSpace(req.Username)
+	if username == "" {
+		generated, err := generateEnebianUsername()
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to generate username")
+			return
+		}
+		username = generated
+	}
+
 	email := strings.ToLower(strings.TrimSpace(req.Email))
 	password := req.Password
 
