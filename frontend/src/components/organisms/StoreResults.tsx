@@ -1,22 +1,21 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import StoreSort from "../molecules/StoreSort";
-import type { ProductCardData } from "../../types/api";
 import ProductCard from "../molecules/ProductCard";
 import Pagination from "../molecules/Pagination";
 import ActiveFiltersBar from "../molecules/ActiveFiltersBar";
 import { useProducts } from "../../hooks/useProducts";
+import { useCartContext } from "../../contexts/CartContext";
+import { useAddCheapestOffer } from "../../hooks/useAddCheapestOffer";
 
 const PAGE_SIZE = 12;
-
-interface StoreResultsProps {
-  onAddToCart?: (product: ProductCardData) => void;
-}
 
 const formatResultsCount = (count: number): string =>
   count > 1000 ? "1000+" : String(count);
 
-const StoreResults = ({ onAddToCart }: StoreResultsProps) => {
+const StoreResults = () => {
+  const { addItem } = useCartContext();
+  const { addCheapestOffer } = useAddCheapestOffer(addItem);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const rawPage = Number(searchParams.get("page") || "1");
@@ -77,7 +76,7 @@ const StoreResults = ({ onAddToCart }: StoreResultsProps) => {
             <ProductCard
               key={product.id}
               product={product}
-              onAddToCart={onAddToCart}
+              onAddToCart={addCheapestOffer}
             />
           ))}
         </div>

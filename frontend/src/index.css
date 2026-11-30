@@ -73,3 +73,7 @@ h2 {
 button, a {
     @apply transition-colors duration-150 ease-in-out
 }
+
+span {
+    @apply cursor-default
+}

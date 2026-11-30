@@ -1,9 +1,9 @@
-import CartButton from "./CartButton";
+import CartButton from "../molecules/CartButton";
 import Logo from "../atoms/Logo";
-import Search from "./Search";
+import Search from "../molecules/Search";
 import { useAuth } from "../../contexts/AuthContext";
 import AuthButton from "../atoms/AuthButton";
-import UserButton from "../layouts/UserButton";
+import UserButton from "../molecules/UserButton";
 
 type HeaderVariant = "store" | "checkout" | "auth" | "account";
 
@@ -23,7 +23,7 @@ const Header = (props: HeaderInterface) => {
       <Logo className="w-25" />
       {user ? (
         <UserButton user={user} logout={logout} variant={props.variant} />
-      ) : null}
+    ) : null}
     </header>
   ) : (
     <header className="mx-auto my-0 w-full max-w-330 px-16">
