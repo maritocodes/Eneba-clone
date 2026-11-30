@@ -2,18 +2,18 @@ import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import MainLayout from "../components/layouts/MainLayout";
 import CheckoutLayout from "../components/layouts/CheckoutLayout";
+import AuthLayout from "../components/layouts/AuthLayout";
 
 import HomePage from "../pages/HomePage";
-import AuthPage from "../pages/AuthPage";
-import AuthLayout from "../components/layouts/AuthLayout";
 
 // Storefront & Product browsing
 const StorePage = lazy(() => import("../pages/StorePage"));
 // const ProductPage = lazy(() => import("../pages/ProductPage"));
 
 // Auth
-// const LoginPage = lazy(() => import("../pages/LoginPage"));
-// const RegisterPage = lazy(() => import("../pages/RegisterPage"));
+import AuthPage from "../pages/AuthPage";
+import AccountPage from "../pages/AccountPage"
+import AccountLayout from "../components/layouts/AccountLayout";
 
 // Cart & Checkout
 // const CartPage = lazy(() => import("../pages/CartPage"));
@@ -43,6 +43,10 @@ const AppRoutes = () => {
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<AuthPage variant="login" />} />
           <Route path="/register" element={<AuthPage variant="register" />} />
+        </Route>
+
+        <Route element={<AccountLayout />}>
+          <Route path="/account" element={<AccountPage />} />
         </Route>
 
         <Route element={<CheckoutLayout />}>
