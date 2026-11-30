@@ -4,6 +4,8 @@ import MainLayout from "../components/layouts/MainLayout";
 import CheckoutLayout from "../components/layouts/CheckoutLayout";
 
 import HomePage from "../pages/HomePage";
+import AuthPage from "../pages/AuthPage";
+import AuthLayout from "../components/layouts/AuthLayout";
 
 // Storefront & Product browsing
 const StorePage = lazy(() => import("../pages/StorePage"));
@@ -36,8 +38,11 @@ const AppRoutes = () => {
           {/* <Route path="/cart" element={<CartPage />} /> */}
           {/* <Route path="/orders" element={<OrdersPage />} /> */}
           {/* <Route path="/orders/:id" element={<OrderDetailPage />} /> */}
-          {/* <Route path="/login" element={<LoginPage />} /> */}
-          {/* <Route path="/register" element={<RegisterPage />} /> */}
+        </Route>
+
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<AuthPage variant="login" />} />
+          <Route path="/register" element={<AuthPage variant="register" />} />
         </Route>
 
         <Route element={<CheckoutLayout />}>
