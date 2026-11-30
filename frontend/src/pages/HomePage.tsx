@@ -4,9 +4,9 @@ database, so the frontend only displays what it receives and nothing is hardcode
 
 import HomePageBlock from "../components/organisms/HomePageBlock";
 import { useHomepage } from "../hooks/useHomepage";
-import type { ProductCardData } from "../types/api";
 import { useCartContext } from "../contexts/CartContext";
 import { useAddCheapestOffer } from "../hooks/useAddCheapestOffer";
+import AddedToCart from "../components/molecules/AddedToCart";
 
 const HomePage = () => {
   const { blocks, isLoading, error } = useHomepage();
@@ -33,6 +33,7 @@ const HomePage = () => {
 
   return (
     <>
+    <AddedToCart />
       {blocks.map((block) => {
         if (block.type === "banner") {
           return <></>;
