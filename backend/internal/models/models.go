@@ -10,21 +10,22 @@ type User struct {
 }
 
 type ProductCard struct {
-	ID                 string `json:"id"`
-	Slug               string `json:"slug"`
-	Name               string `json:"name"`
-	Category           string `json:"category"`
-	Platform           string `json:"platform"`
-	Region             string `json:"region"`
-	Genre              string `json:"genre"`
-	ImageURL           string `json:"imageUrl"`
-	LowestPriceCents   int    `json:"lowestPriceCents"`
-	OriginalPriceCents *int   `json:"originalPriceCents"`
-	PromoPriceCents    *int   `json:"promoPriceCents"`
-	DiscountPercent    *int   `json:"discountPercent"`
-	OffersCount        int    `json:"offersCount"`
-	SalesCount         int    `json:"salesCount"`
-	ReleaseDate        string `json:"releaseDate"`
+	ID                 string  `json:"id"`
+	Slug               string  `json:"slug"`
+	Name               string  `json:"name"`
+	Category           string  `json:"category"`
+	Platform           string  `json:"platform"`
+	Region             string  `json:"region"`
+	Genre              string  `json:"genre"`
+	ImageURL           string  `json:"imageUrl"`
+	CheapestOfferID    *string `json:"cheapestOfferId,omitempty"`
+	LowestPriceCents   int     `json:"lowestPriceCents"`
+	OriginalPriceCents *int    `json:"originalPriceCents"`
+	PromoPriceCents    *int    `json:"promoPriceCents"`
+	DiscountPercent    *int    `json:"discountPercent"`
+	OffersCount        int     `json:"offersCount"`
+	SalesCount         int     `json:"salesCount"`
+	ReleaseDate        string  `json:"releaseDate"`
 }
 
 type ProductDetail struct {

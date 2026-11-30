@@ -40,7 +40,7 @@ const Header = (props: HeaderInterface) => {
 
         {props.variant === "store" ? (
           <div className="flex flex-[0_0_auto] self-stretch">
-            <CartButton isAuthenticated={isAuthenticated} />
+            <CartButton />
           </div>
         ) : (
           <></>

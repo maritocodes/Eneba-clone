@@ -127,16 +127,17 @@ func (h *ProductHandler) List(w http.ResponseWriter, r *http.Request) {
 	}
 
 	const pricingCTE = `
-		WITH product_pricing AS (
-			SELECT
-				product_id,
-				MIN(price_cents) AS lowest_price_cents,
-				COUNT(*)::int AS offers_count
-			FROM offers
-			WHERE is_active = true
-			GROUP BY product_id
-		)
-	`
+	WITH product_pricing AS (
+		SELECT DISTINCT ON (product_id)
+			product_id,
+			id::text AS cheapest_offer_id,
+			price_cents AS lowest_price_cents,
+			COUNT(*) OVER (PARTITION BY product_id)::int AS offers_count
+		FROM offers
+		WHERE is_active = true
+		ORDER BY product_id, price_cents ASC, seller_rating DESC, id ASC
+	)
+`
 
 	// Total count for pagination
 	countQuery := pricingCTE + fmt.Sprintf(`

@@ -2,19 +2,16 @@
 banner, best sellers or deals. Each block gets its content from its own backend service or
 database, so the frontend only displays what it receives and nothing is hardcoded there. */
 
-import { useNavigate } from "react-router-dom";
 import HomePageBlock from "../components/organisms/HomePageBlock";
 import { useHomepage } from "../hooks/useHomepage";
 import type { ProductCardData } from "../types/api";
+import { useCartContext } from "../contexts/CartContext";
+import { useAddCheapestOffer } from "../hooks/useAddCheapestOffer";
 
 const HomePage = () => {
   const { blocks, isLoading, error } = useHomepage();
-  const navigate = useNavigate();
-
-  // Until CartContext is wired up, clicking "Add to cart" opens the product's cheapest offer
-  const handleAddToCart = (product: ProductCardData) => {
-    navigate(`/products/${product.slug}`);
-  };
+  const { addItem } = useCartContext();
+  const { addCheapestOffer } = useAddCheapestOffer(addItem);
 
   if (isLoading) {
     return (
@@ -52,7 +49,7 @@ const HomePage = () => {
             products={block.data.products}
             viewAllHref={block.data.viewAllHref}
             variant={variant}
-            onAddToCart={handleAddToCart}
+            onAddToCart={addCheapestOffer}
           />
         );
       })}

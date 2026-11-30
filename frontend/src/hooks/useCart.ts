@@ -53,6 +53,7 @@ export interface UseCartOptions {
 export interface UseCartResult {
   cart: Cart;
   isLoading: boolean;
+  isMutating: boolean;
   error: string | null;
   addItem: (offerId: string, quantity?: number) => Promise<void>;
   updateQuantity: (offerId: string, quantity: number) => Promise<void>;
@@ -64,6 +65,7 @@ export interface UseCartResult {
 export function useCart({ isAuthenticated }: UseCartOptions): UseCartResult {
   const [cart, setCart] = useState<Cart>(EMPTY_CART);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isMutating, setIsMutating] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState<number>(0);
 
@@ -71,20 +73,22 @@ export function useCart({ isAuthenticated }: UseCartOptions): UseCartResult {
     setReloadTick((prev) => prev + 1);
   }, []);
 
-  const loadGuestCart = useCallback(async (signal?: AbortSignal) => {
-    const guestItems = readGuestItems();
-    if (guestItems.length === 0) {
-      setCart(EMPTY_CART);
-      return;
-    }
+  const syncGuestCart = useCallback(
+    async (items: GuestCartItemInput[], signal?: AbortSignal) => {
+      if (items.length === 0) {
+        if (!signal?.aborted) setCart(EMPTY_CART);
+        return;
+      }
 
-    const hydrated = await hydrateOffers(
-      guestItems.map((i) => i.offerId),
-      signal,
-    );
-    if (signal?.aborted) return;
-    setCart(buildGuestCart(guestItems, hydrated));
-  }, []);
+      const hydrated = await hydrateOffers(
+        items.map((i) => i.offerId),
+        signal,
+      );
+      if (signal?.aborted) return;
+      setCart(buildGuestCart(items, hydrated));
+    },
+    [],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -108,7 +112,8 @@ export function useCart({ isAuthenticated }: UseCartOptions): UseCartResult {
             setCart(serverCart);
           }
         } else {
-          await loadGuestCart(controller.signal);
+          const guestItems = readGuestItems();
+          await syncGuestCart(guestItems, controller.signal);
         }
       } catch (err) {
         if (!isCurrent || (err as Error).name === "AbortError") return;
@@ -126,113 +131,119 @@ export function useCart({ isAuthenticated }: UseCartOptions): UseCartResult {
       isCurrent = false;
       controller.abort();
     };
-  }, [isAuthenticated, reloadTick, loadGuestCart]);
+  }, [isAuthenticated, reloadTick, syncGuestCart]);
 
   const addItem = useCallback(
     async (offerId: string, quantity = 1) => {
       setError(null);
-      const safeQty = Math.max(1, Math.min(MAX_ITEM_QUANTITY, Math.floor(quantity)));
+      setIsMutating(true);
+      const safeQty = Math.max(
+        1,
+        Math.min(MAX_ITEM_QUANTITY, Math.floor(quantity)),
+      );
 
-      if (!isAuthenticated) {
-        const current = readGuestItems();
-        const existingIndex = current.findIndex((i) => i.offerId === offerId);
-        let next: GuestCartItemInput[];
+      try {
+        if (!isAuthenticated) {
+          const current = readGuestItems();
+          const existingIndex = current.findIndex((i) => i.offerId === offerId);
+          const next: GuestCartItemInput[] =
+            existingIndex >= 0
+              ? current.map((item, idx) =>
+                  idx === existingIndex
+                    ? {
+                        ...item,
+                        quantity: Math.min(
+                          MAX_ITEM_QUANTITY,
+                          item.quantity + safeQty,
+                        ),
+                      }
+                    : item,
+                )
+              : [...current, { offerId, quantity: safeQty }];
 
-        if (existingIndex >= 0) {
-          next = current.map((item, idx) =>
-            idx === existingIndex
-              ? {
-                  ...item,
-                  quantity: Math.min(MAX_ITEM_QUANTITY, item.quantity + safeQty),
-                }
-              : item,
-          );
-        } else {
-          next = [...current, { offerId, quantity: safeQty }];
+          writeGuestItems(next);
+          await syncGuestCart(next);
+          return;
         }
 
-        writeGuestItems(next);
-        await loadGuestCart();
-        return;
-      }
-
-      setIsLoading(true);
-      try {
         const updated = await addCartItem(offerId, safeQty);
         setCart(updated);
       } catch (err) {
         setError((err as Error).message || "Failed to add item to cart");
         throw err;
       } finally {
-        setIsLoading(false);
+        setIsMutating(false);
       }
     },
-    [isAuthenticated, loadGuestCart],
+    [isAuthenticated, syncGuestCart],
   );
 
   const updateQuantity = useCallback(
     async (offerId: string, quantity: number) => {
       setError(null);
-      const clampedQty = Math.max(0, Math.min(MAX_ITEM_QUANTITY, Math.floor(quantity)));
+      setIsMutating(true);
+      const clampedQty = Math.max(
+        0,
+        Math.min(MAX_ITEM_QUANTITY, Math.floor(quantity)),
+      );
 
-      if (!isAuthenticated) {
-        const current = readGuestItems();
-        const next =
-          clampedQty === 0
-            ? current.filter((i) => i.offerId !== offerId)
-            : current.map((i) =>
-                i.offerId === offerId ? { ...i, quantity: clampedQty } : i,
-              );
-
-        writeGuestItems(next);
-        await loadGuestCart();
-        return;
-      }
-
-      setIsLoading(true);
       try {
+        if (!isAuthenticated) {
+          const current = readGuestItems();
+          const next =
+            clampedQty === 0
+              ? current.filter((i) => i.offerId !== offerId)
+              : current.map((i) =>
+                  i.offerId === offerId ? { ...i, quantity: clampedQty } : i,
+                );
+
+          writeGuestItems(next);
+          await syncGuestCart(next);
+          return;
+        }
+
         const updated = await updateCartItem(offerId, clampedQty);
         setCart(updated);
       } catch (err) {
         setError((err as Error).message || "Failed to update cart item");
         throw err;
       } finally {
-        setIsLoading(false);
+        setIsMutating(false);
       }
     },
-    [isAuthenticated, loadGuestCart],
+    [isAuthenticated, syncGuestCart],
   );
 
   const removeItem = useCallback(
     async (offerId: string) => {
       setError(null);
+      setIsMutating(true);
 
-      if (!isAuthenticated) {
-        const next = readGuestItems().filter((i) => i.offerId !== offerId);
-        writeGuestItems(next);
-        await loadGuestCart();
-        return;
-      }
-
-      setIsLoading(true);
       try {
+        if (!isAuthenticated) {
+          const next = readGuestItems().filter((i) => i.offerId !== offerId);
+          writeGuestItems(next);
+          await syncGuestCart(next);
+          return;
+        }
+
         const updated = await removeCartItem(offerId);
         setCart(updated);
       } catch (err) {
         setError((err as Error).message || "Failed to remove cart item");
         throw err;
       } finally {
-        setIsLoading(false);
+        setIsMutating(false);
       }
     },
-    [isAuthenticated, loadGuestCart],
+    [isAuthenticated, syncGuestCart],
   );
 
   const mergeGuestCart = useCallback(async () => {
     const guestItems = readGuestItems();
     if (!isAuthenticated) return;
 
-    setIsLoading(true);
+    setIsMutating(true);
     setError(null);
     try {
       if (guestItems.length > 0) {
@@ -247,13 +258,14 @@ export function useCart({ isAuthenticated }: UseCartOptions): UseCartResult {
       setError((err as Error).message || "Failed to merge guest cart");
       throw err;
     } finally {
-      setIsLoading(false);
+      setIsMutating(false);
     }
   }, [isAuthenticated]);
 
   return {
     cart,
     isLoading,
+    isMutating,
     error,
     addItem,
     updateQuantity,

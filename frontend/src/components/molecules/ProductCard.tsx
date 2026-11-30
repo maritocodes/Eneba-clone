@@ -4,14 +4,22 @@ import Button from "../atoms/Button";
 import ProductCardPlatform from "../atoms/ProductCardPlatform";
 import type { ProductCardData } from "../../types/api";
 import { formatEur } from "../../utils/money";
+import { useAddCheapestOffer } from "../../hooks/useAddCheapestOffer";
 
 interface ProductCardProps {
   product: ProductCardData;
   onAddToCart?: (product: ProductCardData) => void;
+  addItem?: (offerId: string, quantity?: number) => Promise<void>;
 }
 
-const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
+const ProductCard = ({ product, onAddToCart, addItem }: ProductCardProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const { addCheapestOffer, addingProductId } = useAddCheapestOffer(
+    async (offerId, quantity) => {
+      await addItem?.(offerId, quantity);
+    },
+  );
+  const isAdding = addingProductId === product.id;
   const productUrl = `/products/${product.slug}`;
   const hasPromo =
     product.promoPriceCents !== null &&
@@ -26,7 +34,7 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
     ? Math.round(
         ((product.lowestPriceCents - product.promoPriceCents!) /
           product.lowestPriceCents) *
-          100
+          100,
       )
     : null;
 
@@ -56,7 +64,10 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
 
         {/* Sliding content panel: sits below the image at rest, slides up on card hover */}
         <div className="relative z-20 flex flex-col bg-main-darkest transition-transform duration-300 ease-out group-hover:-translate-y-23">
-          <Link to={productUrl} className="absolute inset-x-0 -inset-y-5 z-10" />
+          <Link
+            to={productUrl}
+            className="absolute inset-x-0 -inset-y-5 z-10"
+          />
           {/* Platform bar overlaps bottom edge of image */}
           <div className="-mt-5.5">
             <ProductCardPlatform platform={product.platform} />
@@ -83,11 +94,12 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
                   <span className="line-through opacity-75">
                     {formatEur(product.lowestPriceCents)}
                   </span>
-                  {promoDiscountPercent !== null && promoDiscountPercent > 0 && (
-                    <span className="text-discount">
-                      -{promoDiscountPercent}%
-                    </span>
-                  )}
+                  {promoDiscountPercent !== null &&
+                    promoDiscountPercent > 0 && (
+                      <span className="text-discount">
+                        -{promoDiscountPercent}%
+                      </span>
+                    )}
                 </>
               )}
             </div>
@@ -101,9 +113,20 @@ const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           <div className="gap-2 px-3.75 pb-3.75 flex flex-col relative z-20">
             <Button
               variant="primary"
-              onClick={() => onAddToCart?.(product)}
+              disabled={isAdding}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const trigger = addItem
+                  ? addCheapestOffer(product)
+                  : onAddToCart?.(product);
+                void Promise.resolve(trigger).catch((err) => {
+                  console.error("Failed to add item to cart:", err);
+                });
+              }}
             >
-              Add to cart
+              {isAdding ? "Adding..." : "Add to cart"}
             </Button>
             <Button variant="secondary" href={`${productUrl}#offers`}>
               View offers

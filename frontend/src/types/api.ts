@@ -16,6 +16,7 @@ export interface ProductCardData {
   region: string;
   genre: string;
   imageUrl: string;
+  cheapestOfferId: string | null;
   lowestPriceCents: number;
   originalPriceCents: number | null;
   discountPercent: number | null;

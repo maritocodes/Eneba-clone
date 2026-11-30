@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import CartIcon from "../../assets/cart.svg?react";
-import { useCart } from "../../hooks/useCart";
+import InfoIcon from "../../assets/info.svg?react";
+import CartItemComponent from "./CartItem";
+import type { CartItem } from "../../types/api";
+import { useCartContext } from "../../contexts/CartContext";
+import { formatEur } from "../../utils/money";
+import Button from "../atoms/Button";
 
-const CartButton = ({ isAuthenticated }: { isAuthenticated: boolean }) => {
+const CartButton = () => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { cart } = useCart({ isAuthenticated });
+  const { cart } = useCartContext();
+  const cartItems = cart.items ?? [];
 
   useEffect(() => {
     if (!isOpen) return;
@@ -50,7 +56,7 @@ const CartButton = ({ isAuthenticated }: { isAuthenticated: boolean }) => {
       >
         <CartIcon />
         {cart.itemCount > 0 ? (
-          <strong className="absolute top-2.5 right-0.5 flex items-center justify-center bg-[#d32252] h-4 min-w-4 rounded-lg font-extrabold text-[1.2rem] leading-1.1 px-1 pt-[0.5px] whitespace-nowrap">
+          <strong className="absolute top-2.5 right-0.5 flex items-center justify-center bg-[#d32252] h-4 min-w-4 rounded-lg font-extrabold text-sm px-1 pt-[0.5px] whitespace-nowrap">
             {cart.itemCount}
           </strong>
         ) : null}
@@ -70,21 +76,48 @@ const CartButton = ({ isAuthenticated }: { isAuthenticated: boolean }) => {
               <path fill="currentColor" d="M8 0L16 12H0L8 0Z" />
             </svg>
 
-            <div className="flex items-center justify-between h-13.75 px-5 border-b border-b-white w-full">
-              <strong className="text-xl">My shopping cart</strong>
+            <div className="flex items-center justify-between h-13.75 px-5 border-b border-b-white/10 w-full">
+              <strong className="text-xl cursor-default">
+                My shopping cart
+              </strong>
               <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  aria-label="Close"
-                  className="px-2 py-1 text-white text-xl hover:text-action-hover hover:cursor-pointer font-extrabold"
-                >
-                  ✕
-                </button>
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close"
+                className="px-2 py-1 text-white text-xl hover:text-action-hover hover:cursor-pointer font-extrabold"
+              >
+                ✕
+              </button>
             </div>
 
-            <ul className="py-2.5 text-sm">
-              
-            </ul>
+            {cartItems.length > 0 ? (
+              <>
+                <ul className="py-2.5 text-sm max-h-52 overflow-y-auto">
+                  {cartItems.map((cartItem: CartItem) => (
+                    <CartItemComponent key={cartItem.offerId} {...cartItem} />
+                  ))}
+                </ul>
+
+                <div className="flex justify-between pt-5 pb-2.5 px-5 border-t border-t-white/10 font-extrabold">
+                  <span className="">Total</span>
+                  <span className="text-3xl">{formatEur(cart.totalPriceCents)}</span>
+                </div>
+                <div className="flex flex-col gap-2.5 w-full mt-2.5 pb-5 px-5 ">
+                  <Button href="/cart">View Cart</Button>
+                  <Button href="/checkout" variant="secondary">Checkout now</Button>
+                </div>
+              </>
+            ) : (
+              <div className="w-full flex flex-col py-8 gap-2 items-center justify-center">
+                <InfoIcon className="text-white/60" />
+                <h3 className="font-extrabold tracking-wide">
+                  Your shopping cart is empty
+                </h3>
+                <p className="text-white/60 text-xs">
+                  It seems you haven't chosen your products yet
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}
