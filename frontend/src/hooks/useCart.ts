@@ -52,6 +52,8 @@ export interface UseCartOptions {
 
 export interface UseCartResult {
   cart: Cart;
+  isAddedModalOpen: boolean;
+  closeAddedModal: () => void;
   isLoading: boolean;
   isMutating: boolean;
   error: string | null;
@@ -63,11 +65,18 @@ export interface UseCartResult {
 }
 
 export function useCart({ isAuthenticated }: UseCartOptions): UseCartResult {
+  // Inside CartProvider / useCart:
+  
   const [cart, setCart] = useState<Cart>(EMPTY_CART);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isMutating, setIsMutating] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState<number>(0);
+  const [isAddedModalOpen, setIsAddedModalOpen] = useState(false);
+
+  const closeAddedModal = useCallback(() => {
+    setIsAddedModalOpen(false);
+  }, []);
 
   const refetch = useCallback(() => {
     setReloadTick((prev) => prev + 1);
@@ -163,11 +172,13 @@ export function useCart({ isAuthenticated }: UseCartOptions): UseCartResult {
 
           writeGuestItems(next);
           await syncGuestCart(next);
+          setIsAddedModalOpen(true);
           return;
         }
 
         const updated = await addCartItem(offerId, safeQty);
         setCart(updated);
+        setIsAddedModalOpen(true);
       } catch (err) {
         setError((err as Error).message || "Failed to add item to cart");
         throw err;
@@ -264,6 +275,8 @@ export function useCart({ isAuthenticated }: UseCartOptions): UseCartResult {
 
   return {
     cart,
+    isAddedModalOpen,
+    closeAddedModal,
     isLoading,
     isMutating,
     error,

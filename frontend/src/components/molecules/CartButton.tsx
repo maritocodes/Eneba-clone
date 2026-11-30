@@ -103,8 +103,8 @@ const CartButton = () => {
                   <span className="text-3xl">{formatEur(cart.totalPriceCents)}</span>
                 </div>
                 <div className="flex flex-col gap-2.5 w-full mt-2.5 pb-5 px-5 ">
-                  <Button href="/cart">View Cart</Button>
-                  <Button href="/checkout" variant="secondary">Checkout now</Button>
+                  <Button href="/checkout">View Cart</Button>
+                  <Button href="/checkout/payment" variant="secondary">Checkout now</Button>
                 </div>
               </>
             ) : (

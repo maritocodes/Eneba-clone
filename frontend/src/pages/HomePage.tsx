@@ -6,7 +6,6 @@ import HomePageBlock from "../components/organisms/HomePageBlock";
 import { useHomepage } from "../hooks/useHomepage";
 import { useCartContext } from "../contexts/CartContext";
 import { useAddCheapestOffer } from "../hooks/useAddCheapestOffer";
-import AddedToCart from "../components/molecules/AddedToCart";
 
 const HomePage = () => {
   const { blocks, isLoading, error } = useHomepage();
@@ -33,7 +32,6 @@ const HomePage = () => {
 
   return (
     <>
-    <AddedToCart />
       {blocks.map((block) => {
         if (block.type === "banner") {
           return <></>;
