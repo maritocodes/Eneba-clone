@@ -22,7 +22,9 @@ const Header = (props: HeaderInterface) => {
   ) : props.variant === "account" ? (
     <header className="w-full pr-2 pl-7.5 sticky top-0 z-4 h-17.5 flex items-center justify-between!">
       <Logo className="w-25" />
-      {user ? <UserButton user={user} logout={logout} variant={props.variant} /> : null}
+      {user ? (
+        <UserButton user={user} logout={logout} variant={props.variant} />
+      ) : null}
     </header>
   ) : (
     <header className="mx-auto my-0 w-full max-w-330 px-16">
@@ -38,14 +40,9 @@ const Header = (props: HeaderInterface) => {
         </div>
 
         {props.variant === "store" ? (
-          <>
-            <div className="flex flex-[0_0_auto] self-stretch">
-              <WishlistButton />
-            </div>
-            <div className="flex flex-[0_0_auto] self-stretch">
-              <CartButton />
-            </div>
-          </>
+          <div className="flex flex-[0_0_auto] self-stretch">
+            <CartButton />
+          </div>
         ) : (
           <></>
         )}
