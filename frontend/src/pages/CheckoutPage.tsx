@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCartContext } from "../contexts/CartContext";
 import type { CartItem } from "../types/api";
 import CheckoutCartItem from "../components/molecules/CheckoutCartItem";
@@ -49,12 +49,21 @@ const CheckoutPage = () => {
         <div className="bg-main-darkest border border-main p-6 space-y-2">
           <p className="font-bold">Your order is confirmed.</p>
           <p className="text-sm text-white/70">
-            Your game key is available in your order details.
+            Your game key is available in your{" "}
+            <Link
+              to={`/account/orders?search=${encodeURIComponent(state.order.id)}`}
+              className="text-action hover:text-action-hover"
+            >
+              order details
+            </Link>
+            .
           </p>
         </div>
 
         <div className="flex justify-end">
-          <Button href="/" variant="primary">Continue shopping</Button>
+          <Button href="/" variant="primary">
+            Continue shopping
+          </Button>
         </div>
       </div>
     );
@@ -105,7 +114,12 @@ const CheckoutPage = () => {
           >
             Back to cart
           </Button>
-          <Button className="px-10" variant="primary" onClick={handlePayNow} disabled={isPaying}>
+          <Button
+            className="px-10"
+            variant="primary"
+            onClick={handlePayNow}
+            disabled={isPaying}
+          >
             {isPaying ? "Processing payment..." : "Pay now"}
           </Button>
         </div>

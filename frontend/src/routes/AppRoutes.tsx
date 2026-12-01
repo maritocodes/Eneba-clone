@@ -34,7 +34,6 @@ const AppRoutes = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/store" element={<StorePage />} />
           <Route path="/products/:slug" element={<ProductPage />} />
-          {/* <Route path="/orders" element={<OrdersPage />} /> */}
           {/* <Route path="/orders/:id" element={<OrderDetailPage />} /> */}
         </Route>
 
@@ -44,6 +43,7 @@ const AppRoutes = () => {
         </Route>
 
         <Route element={<AccountLayout />}>
+          <Route path="/account/orders" element={<AccountPage />} />
           <Route path="/account" element={<AccountPage />} />
         </Route>
 

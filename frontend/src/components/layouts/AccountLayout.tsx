@@ -6,8 +6,8 @@ const MainLayout = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header variant="account" />
-      <main className="flex-1 bg-white">
-        <div className="max-w-310 mx-auto px-5">
+      <main className="flex-1" style={{ background: "linear-gradient(90deg, #F9F9FC 0%, #ECECF8 100%)" }}>
+        <div className="w-full h-screen px-5  overflow-hidden">
           <Outlet />
         </div>
       </main>
