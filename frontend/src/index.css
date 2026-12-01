@@ -83,3 +83,10 @@ a>span,
 Link>span {
   cursor: pointer;
 }
+
+button,
+Link,
+a,
+li {
+  @apply transition-all duration-150 ease-in-out
+}

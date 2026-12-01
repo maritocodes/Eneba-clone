@@ -6,7 +6,6 @@ import AuthButton from "../atoms/AuthButton";
 import UserButton from "../molecules/UserButton";
 import CheckoutSteps from "../atoms/CheckoutSteps";
 import { useLocation } from "react-router-dom";
-import BurgerIcon from "../../assets/burger.svg?react";
 import SideMenuButton from "../molecules/SideMenuButon";
 
 const getCheckoutStep = (pathname: string): number => {
@@ -31,7 +30,7 @@ const Header = (props: HeaderInterface) => {
       <Logo />
     </header>
   ) : props.variant === "account" ? (
-    <header className="w-full pr-2 pl-7.5 sticky top-0 z-4 h-17.5 flex items-center justify-between!">
+    <header className="w-full pr-2 pl-7.5 sticky top-0 z-4 h-17.5 flex items-center justify-between! bg-main">
       <Logo className="w-25" />
       {user ? (
         <UserButton user={user} logout={logout} variant={props.variant} />

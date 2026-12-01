@@ -5,6 +5,10 @@ interface OrderResponse {
   order: OrderDetail;
 }
 
+interface OrdersListResponse {
+  orders: OrderDetail[];
+}
+
 export async function createOrder(
   paymentMethod = "simulated",
   signal?: AbortSignal,
@@ -16,6 +20,15 @@ export async function createOrder(
     credentials: "omit",
   });
   return data.order;
+}
+
+export async function getOrders(signal?: AbortSignal): Promise<OrderDetail[]> {
+  const data = await apiRequest<OrdersListResponse>("/orders", {
+    method: "GET",
+    signal,
+    credentials: "omit",
+  });
+  return data.orders ?? [];
 }
 
 export async function getOrderById(
