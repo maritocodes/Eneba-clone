@@ -126,7 +126,7 @@ const UserButton = ({ user, logout, variant }: UserButtonProps) => {
                   <li>
                     <Link
                       className="inline-flex gap-2.5 w-full py-2.5 px-5 items-center cursor-pointer hover:bg-black/40  text-white"
-                      to={"/orders"}
+                      to={"/account/orders"}
                     >
                       <OrdersIcon className="max-w-5 max-h-5 text-white" />
                       <span>Orders</span>
