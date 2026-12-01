@@ -79,8 +79,6 @@ const SideMenuButton = () => {
     navigate(to);
   };
 
-  const currentFullUrl = `${pathname}${search}`;
-
   return (
     <div ref={containerRef} className="relative h-full flex items-center">
       {isOpen && (

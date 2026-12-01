@@ -17,7 +17,6 @@ interface HomePageBlockProps {
 
 const HomePageBlock = ({
   title,
-  subtitle,
   products,
   viewAllHref,
   variant = "primary",

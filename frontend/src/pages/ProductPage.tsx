@@ -32,9 +32,6 @@ const ProductPage = () => {
   const nextCheapestPriceCents =
     secondaryOffers[0]?.priceCents ?? product.lowestPriceCents;
 
-  const currentPriceCents =
-    cheapestOffer?.priceCents ?? product.lowestPriceCents;
-
   const hasPromo =
     product.promoPriceCents !== null &&
     product.promoPriceCents > 0 &&
