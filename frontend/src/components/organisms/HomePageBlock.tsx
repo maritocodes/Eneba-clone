@@ -11,6 +11,7 @@ interface HomePageBlockProps {
   viewAllHref: string;
   variant?: HomePageBlockVariant;
   className?: string;
+  isFirst?: boolean;
   onAddToCart?: (product: ProductCardData) => void;
 }
 
@@ -21,13 +22,16 @@ const HomePageBlock = ({
   viewAllHref,
   variant = "primary",
   className = "",
+  isFirst = false,
   onAddToCart,
 }: HomePageBlockProps) => {
   return (
     <section
       className={`flex flex-col items-center relative pt-10 ${
+        isFirst ? "mt-90" : ""
+      } ${
         variant === "secondary"
-          ? "after:absolute after:-z-1 after:inset-y-0 after:left-1/2 after:w-screen after:-translate-x-1/2 after:content-[''] after:bg-[rgba(0,0,0,0.25)]"
+          ? "after:absolute after: after:inset-y-0 after:left-1/2 after:w-screen after:-translate-x-1/2 after:content-[''] after:bg-[rgba(0,0,0,0.25)]"
           : ""
       } ${className}`}
     >

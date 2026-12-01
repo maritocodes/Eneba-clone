@@ -1,5 +1,5 @@
 import { apiRequest } from "./client";
-import type { ProductCardData, ProductFiltersResponse } from "../types/api";
+import type { Offer, ProductCardData, ProductFiltersResponse } from "../types/api";
 
 export interface ProductsListResponse {
   items: ProductCardData[];
@@ -42,3 +42,29 @@ export function getProductFilters(
     credentials: "omit",
   });
 }
+
+export interface ProductDetailData extends ProductCardData {
+  description: string;
+}
+
+export interface ProductDetailResponse {
+  product: ProductDetailData;
+  offers: Offer[];
+}
+
+export function getProductBySlug(
+  slug: string,
+  signal?: AbortSignal,
+): Promise<ProductDetailResponse> {
+  return apiRequest<ProductDetailResponse>(
+    `/products/${encodeURIComponent(slug)}`,
+    {
+      method: "GET",
+      signal,
+      skipAuth: true,
+      credentials: "omit",
+    },
+  );
+}
+
+// ...keep getProducts and getProductFilters below...

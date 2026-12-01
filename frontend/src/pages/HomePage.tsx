@@ -6,6 +6,7 @@ import HomePageBlock from "../components/organisms/HomePageBlock";
 import { useHomepage } from "../hooks/useHomepage";
 import { useCartContext } from "../contexts/CartContext";
 import { useAddCheapestOffer } from "../hooks/useAddCheapestOffer";
+import { Link } from "react-router-dom";
 
 const HomePage = () => {
   const { blocks, isLoading, error } = useHomepage();
@@ -21,11 +22,7 @@ const HomePage = () => {
   }
 
   if (error) {
-    return (
-      <div className="py-20 text-center text-red-400">
-        {error}
-      </div>
-    );
+    return <div className="py-20 text-center text-red-400">{error}</div>;
   }
 
   let carouselIndex = 0;
@@ -34,10 +31,15 @@ const HomePage = () => {
     <>
       {blocks.map((block) => {
         if (block.type === "banner") {
-          return <></>;
+          return (
+            <Link className="absolute top-36.75 left-0 w-screen h-auto " to="/store">
+              <img className="" src="/banner_ss.png"></img>
+            </Link>
+          );
         }
 
         const variant = carouselIndex % 2 === 0 ? "primary" : "secondary";
+        const isFirst = carouselIndex === 0;
         carouselIndex++;
 
         return (
@@ -48,6 +50,7 @@ const HomePage = () => {
             products={block.data.products}
             viewAllHref={block.data.viewAllHref}
             variant={variant}
+            isFirst={isFirst}
             onAddToCart={addCheapestOffer}
           />
         );

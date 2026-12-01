@@ -8,7 +8,7 @@ import HomePage from "../pages/HomePage";
 
 // Storefront & Product browsing
 const StorePage = lazy(() => import("../pages/StorePage"));
-// const ProductPage = lazy(() => import("../pages/ProductPage"));
+const ProductPage = lazy(() => import("../pages/ProductPage"));
 
 // Auth
 import AuthPage from "../pages/AuthPage";
@@ -33,7 +33,7 @@ const AppRoutes = () => {
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/store" element={<StorePage />} />
-          {/* <Route path="/products/:slug" element={<ProductPage />} /> */}
+          <Route path="/products/:slug" element={<ProductPage />} />
           {/* <Route path="/orders" element={<OrdersPage />} /> */}
           {/* <Route path="/orders/:id" element={<OrderDetailPage />} /> */}
         </Route>

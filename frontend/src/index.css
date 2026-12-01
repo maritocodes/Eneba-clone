@@ -77,3 +77,9 @@ button, a {
 span {
     @apply cursor-default
 }
+
+button>span,
+a>span,
+Link>span {
+  cursor: pointer;
+}

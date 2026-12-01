@@ -6,6 +6,8 @@ import AuthButton from "../atoms/AuthButton";
 import UserButton from "../molecules/UserButton";
 import CheckoutSteps from "../atoms/CheckoutSteps";
 import { useLocation } from "react-router-dom";
+import BurgerIcon from "../../assets/burger.svg?react";
+import SideMenuButton from "../molecules/SideMenuButon";
 
 const getCheckoutStep = (pathname: string): number => {
   if (pathname.startsWith("/checkout/product")) return 3;
@@ -78,17 +80,21 @@ const Header = (props: HeaderInterface) => {
       {/* navbar */}
       <div className="flex justify-center h-12.5">
         <nav className="bg-[rgba(0,0,0,.25)] flex w-full absolute">
-          <ul className="flex px-2.5">
-            <li className="navbar-li"></li>
-            <li className="navbar-li"></li>
-            <li className="navbar-li"></li>
-            <li className="navbar-li"></li>
-            <li className="navbar-li"></li>
-            <li className="navbar-li"></li>
-            <li className="navbar-li"></li>
-            <li className="navbar-li"></li>
-            <li className="navbar-li"></li>
-          </ul>
+          <div className="w-330 px-16 mx-auto">
+            <ul className="flex px-2.5 w-full">
+              <li className="navbar-li">
+                <SideMenuButton />
+              </li>
+              <li className="navbar-li"></li>
+              <li className="navbar-li"></li>
+              <li className="navbar-li"></li>
+              <li className="navbar-li"></li>
+              <li className="navbar-li"></li>
+              <li className="navbar-li"></li>
+              <li className="navbar-li"></li>
+              <li className="navbar-li"></li>
+            </ul>
+          </div>
         </nav>
       </div>
     </header>
